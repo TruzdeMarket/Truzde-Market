@@ -4,206 +4,458 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#5425c5">
-<title>TRUZDE MARKET — Onlayn supermarket</title>
+<meta name="theme-color" content="#ffffff">
+<title>TRUZDE MARKET | Yangi xarid tajribasi</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-:root{--purple:#592bc5;--dark:#21143b;--green:#20a464;--bg:#f7f7fb}
-body{font-family:Arial,sans-serif;background:var(--bg);color:#242039}
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root{
+ --purple:#6036c9;
+ --purple-dark:#35176f;
+ --ink:#211b32;
+ --muted:#858092;
+ --bg:#faf9fc;
+ --line:#eeeaf4;
+ --green:#21885b;
+ --white:#fff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ font-family:'DM Sans',sans-serif;
+ color:var(--ink);
+ background:var(--bg);
+}
 button,input{font:inherit}
 button{cursor:pointer}
-.top{background:var(--dark);color:white;text-align:center;padding:9px;font-size:13px}
-header{background:white;position:sticky;top:0;z-index:10;box-shadow:0 3px 15px #00000008}
-.head{max-width:1200px;margin:auto;padding:17px 20px;display:flex;align-items:center;gap:25px}
-.logo{font-size:25px;font-weight:900;color:var(--purple);white-space:nowrap}
-.logo span{color:#f2a900}
-.search{flex:1;display:flex;background:#f3f1f8;border-radius:12px;padding:5px}
-.search input{border:0;background:transparent;outline:none;padding:12px;width:100%}
-.search button{border:0;background:var(--purple);color:white;border-radius:9px;padding:0 18px}
-.headbtn{border:0;background:white;font-weight:bold;color:var(--dark);font-size:14px}
-.headbtn span{font-size:20px;display:block;margin-bottom:3px}
-nav{max-width:1200px;margin:auto;padding:0 20px 14px;display:flex;gap:24px;overflow-x:auto}
-nav a{white-space:nowrap;text-decoration:none;color:#504966;font-size:14px}
-nav a:hover{color:var(--purple)}
-main{max-width:1200px;margin:25px auto;padding:0 20px}
-.hero{background:linear-gradient(110deg,#38127f,#7546df);border-radius:22px;padding:45px;color:white;display:flex;justify-content:space-between;align-items:center;overflow:hidden;min-height:245px}
-.hero h1{font-size:39px;max-width:520px;line-height:1.2;margin-bottom:15px}
-.hero p{color:#e7dcff;margin-bottom:24px}
-.hero button{background:#ffc83d;color:#291b43;border:0;padding:14px 23px;border-radius:10px;font-weight:bold}
-.hero-art{font-size:100px}
-.section{margin-top:35px}
-.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:19px}
-.section-title h2{font-size:23px}
-.categories{display:grid;grid-template-columns:repeat(6,1fr);gap:13px}
-.cat{background:white;border:1px solid #eeeaf5;border-radius:15px;padding:18px 8px;text-align:center;cursor:pointer;transition:.2s}
-.cat:hover,.cat.active{border-color:var(--purple);transform:translateY(-3px)}
-.cat .emoji{font-size:34px;margin-bottom:10px}
-.cat p{font-size:13px;font-weight:bold}
-.products{display:grid;grid-template-columns:repeat(4,1fr);gap:17px}
-.product{background:white;border:1px solid #eeeaf5;border-radius:16px;overflow:hidden;position:relative;transition:.2s}
-.product:hover{transform:translateY(-4px);box-shadow:0 10px 25px #30205b12}
-.product img{width:100%;height:175px;object-fit:cover;background:#f1eff5}
-.product-info{padding:14px}
-.product-info h3{font-size:15px;min-height:37px;margin-bottom:8px}
-.price{font-size:18px;font-weight:bold;color:var(--purple)}
-.old{font-size:12px;color:#999;text-decoration:line-through;margin-top:4px}
-.add{width:100%;background:var(--purple);border:0;color:white;border-radius:9px;padding:11px;margin-top:12px;font-weight:bold}
-.add:hover{background:#43209c}
-.discount{position:absolute;top:10px;left:10px;background:#ffe5e5;color:#e33;border-radius:7px;padding:5px 8px;font-size:12px;font-weight:bold}
-footer{margin-top:50px;background:var(--dark);color:white;padding:35px 20px}
-.footer-inner{max-width:1200px;margin:auto;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
-footer p{color:#c8c0d9;font-size:13px;margin-top:10px}
-.cart-count{background:#f0eaff;color:var(--purple);padding:3px 7px;border-radius:20px}
-.empty{text-align:center;grid-column:1/-1;padding:35px;background:white;border-radius:15px}
-#cartPanel{display:none;position:fixed;inset:0;background:#0007;z-index:30;justify-content:flex-end}
-.cart-box{background:white;width:420px;max-width:100%;height:100%;padding:25px;overflow:auto}
-.cart-top{display:flex;justify-content:space-between;margin-bottom:25px}
-.cart-row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #eee;padding:15px 0;font-size:14px}
-.cart-row button{border:0;background:#eee;padding:5px 9px;border-radius:5px}
-.total{font-size:21px;font-weight:bold;margin:22px 0}
-.checkout{width:100%;background:var(--green);color:white;border:0;padding:15px;border-radius:10px;font-weight:bold}
-@media(max-width:750px){
- .head{gap:12px;padding:13px}
- .logo{font-size:19px}
- .headbtn{font-size:12px}
- .headbtn span{font-size:19px}
- .hero{padding:27px;min-height:210px}
- .hero h1{font-size:27px}
- .hero-art{font-size:60px}
- .categories{grid-template-columns:repeat(3,1fr);gap:9px}
- .products{grid-template-columns:repeat(2,1fr);gap:10px}
- .product img{height:135px}
- .product-info{padding:10px}
- .section-title h2{font-size:19px}
+a{text-decoration:none;color:inherit}
+.topbar{
+ background:var(--purple-dark);
+ color:white;text-align:center;padding:9px;
+ font-size:12px;letter-spacing:.3px;
 }
-@media(max-width:380px){.headbtn{font-size:10px}.hero h1{font-size:23px}}
+.header{
+ background:#fff;position:sticky;top:0;z-index:20;
+ border-bottom:1px solid var(--line);
+}
+.header-main{
+ max-width:1240px;margin:auto;padding:19px 24px;
+ display:flex;align-items:center;gap:30px;
+}
+.logo{font:800 25px Manrope;color:var(--purple);white-space:nowrap;letter-spacing:-1px}
+.logo span{color:#e9a92b}
+.search{
+ flex:1;display:flex;background:#f6f4f9;
+ border:1px solid #efebf5;border-radius:12px;
+ padding:4px;transition:.2s;
+}
+.search:focus-within{border-color:var(--purple)}
+.search input{flex:1;border:0;background:none;outline:none;padding:11px 14px;min-width:0}
+.search button{
+ background:var(--purple);border:0;color:white;
+ border-radius:9px;padding:0 19px;font-size:18px;
+}
+.actions{display:flex;gap:20px}
+.action{
+ border:0;background:none;display:flex;
+ align-items:center;flex-direction:column;
+ gap:3px;font-size:12px;font-weight:700;
+}
+.action .symbol{font-size:22px}
+.counter{background:#eee8ff;color:var(--purple);border-radius:20px;padding:2px 7px}
+.nav{
+ max-width:1240px;margin:auto;padding:0 24px 15px;
+ display:flex;gap:30px;overflow:auto;
+}
+.nav a{font-size:13px;color:#665f74;white-space:nowrap}
+.nav a:hover{color:var(--purple)}
+.container{max-width:1240px;margin:30px auto;padding:0 24px}
+.hero{
+ position:relative;overflow:hidden;border-radius:25px;
+ min-height:340px;padding:55px;
+ display:flex;align-items:center;
+ background:linear-gradient(110deg,#281054,#5429ad 60%,#8659df);
+ color:white;
+}
+.hero:after{
+ content:"";position:absolute;width:440px;height:440px;
+ border:1px solid #ffffff24;border-radius:50%;
+ right:65px;top:-90px;
+ box-shadow:0 0 0 45px #ffffff08,0 0 0 95px #ffffff06;
+}
+.hero-content{position:relative;z-index:2;max-width:570px}
+.eyebrow{
+ display:inline-block;background:#ffffff1b;
+ border:1px solid #ffffff30;border-radius:30px;
+ padding:8px 13px;font-size:11px;letter-spacing:1px;
+ margin-bottom:22px;
+}
+.hero h1{
+ font:800 clamp(34px,4vw,52px)/1.13 Manrope;
+ letter-spacing:-1.5px;margin-bottom:17px;
+}
+.hero p{font-size:15px;color:#e2d9f5;line-height:1.7;margin-bottom:28px}
+.primary{
+ background:#f5c84c;color:#27163e;border:0;
+ padding:15px 25px;border-radius:10px;font-weight:800;
+ transition:.2s;
+}
+.primary:hover{transform:translateY(-2px);background:#ffda6e}
+.hero-visual{
+ position:absolute;right:8%;top:50%;transform:translateY(-50%);
+ z-index:2;font-size:120px;filter:drop-shadow(0 15px 15px #160b3530);
+}
+.trust{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:15px;margin:23px 0 42px;
+}
+.trust-item{
+ background:white;border:1px solid var(--line);
+ border-radius:13px;padding:17px;
+ display:flex;align-items:center;gap:13px;
+}
+.trust-icon{font-size:24px}
+.trust-item b{font-size:13px;display:block}
+.trust-item small{color:var(--muted);font-size:11px}
+.section{margin-top:42px}
+.heading{
+ display:flex;justify-content:space-between;
+ align-items:end;margin-bottom:20px;gap:15px;
+}
+.heading h2{font:800 25px Manrope;letter-spacing:-.7px}
+.heading p{font-size:12px;color:var(--muted);margin-top:5px}
+.categories{
+ display:grid;grid-template-columns:repeat(6,1fr);gap:14px;
+}
+.category{
+ background:white;border:1px solid var(--line);
+ border-radius:17px;padding:15px 9px 17px;
+ text-align:center;cursor:pointer;transition:.22s;
+}
+.category:hover,.category.active{
+ border-color:var(--purple);
+ box-shadow:0 8px 25px #6036c916;
+ transform:translateY(-3px);
+}
+.category img{
+ width:100%;height:95px;object-fit:cover;
+ border-radius:11px;margin-bottom:12px;
+ background:#f3f0f7;
+}
+.category span{font-size:12px;font-weight:700}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:20px}
+.filter{
+ border:1px solid var(--line);background:white;
+ border-radius:30px;padding:9px 16px;
+ font-size:12px;color:#655d73;
+}
+.filter.active{background:var(--purple);color:white;border-color:var(--purple)}
+.products{
+ display:grid;grid-template-columns:repeat(4,1fr);gap:17px;
+}
+.product{
+ background:white;border:1px solid var(--line);
+ border-radius:17px;overflow:hidden;transition:.22s;
+}
+.product:hover{transform:translateY(-4px);box-shadow:0 12px 28px #27134e0d}
+.product-image{position:relative;background:#f6f4f8}
+.product-image img{width:100%;height:205px;object-fit:cover;display:block}
+.favorite{
+ position:absolute;right:12px;top:12px;
+ width:34px;height:34px;border:0;border-radius:50%;
+ background:white;font-size:18px;color:#777;
+}
+.product-info{padding:15px}
+.product-info h3{font-size:14px;font-weight:700;margin-bottom:7px}
+.unit{font-size:11px;color:var(--muted);margin-bottom:13px}
+.product-bottom{display:flex;justify-content:space-between;align-items:center;gap:5px}
+.price{font:800 16px Manrope;color:var(--purple)}
+.add{
+ background:#f0ebfb;color:var(--purple);border:0;
+ border-radius:9px;padding:10px 13px;font-weight:800;
+}
+.add:hover{background:var(--purple);color:white}
+.empty{grid-column:1/-1;text-align:center;padding:45px;background:white;border-radius:15px}
+.footer{
+ background:#211536;color:white;margin-top:70px;padding:45px 24px;
+}
+.footer-inner{
+ max-width:1240px;margin:auto;display:grid;
+ grid-template-columns:2fr 1fr 1fr;gap:35px;
+}
+.footer h3{font:800 20px Manrope;margin-bottom:13px}
+.footer h4{margin-bottom:13px}
+.footer p{font-size:12px;color:#c9c0d8;line-height:1.9}
+.copyright{
+ max-width:1240px;margin:30px auto 0;padding-top:20px;
+ border-top:1px solid #ffffff20;color:#b7adc9;font-size:11px;
+}
+#cartPanel{
+ display:none;position:fixed;inset:0;background:#0008;
+ z-index:50;justify-content:flex-end;
+}
+.cart-box{
+ background:white;width:430px;max-width:100%;height:100%;
+ padding:25px;overflow:auto;
+}
+.cart-head{display:flex;justify-content:space-between;margin-bottom:25px}
+.cart-head button{border:0;background:#f2eff7;padding:8px 12px;border-radius:8px}
+.cart-row{display:flex;justify-content:space-between;gap:10px;padding:15px 0;border-bottom:1px solid var(--line);font-size:13px}
+.cart-row button{border:0;background:#eee8fa;padding:5px 9px;border-radius:5px}
+.total{font:800 20px Manrope;margin:25px 0}
+.checkout{width:100%;padding:15px;border:0;border-radius:10px;background:var(--green);color:white;font-weight:800}
+@media(max-width:850px){
+ .categories{grid-template-columns:repeat(3,1fr)}
+ .products{grid-template-columns:repeat(2,1fr)}
+ .hero{padding:38px;min-height:310px}
+ .hero-visual{right:5%;font-size:85px}
+}
+@media(max-width:580px){
+ .header-main{padding:13px;gap:11px;flex-wrap:wrap}
+ .logo{font-size:20px}
+ .search{order:3;flex-basis:100%}
+ .actions{margin-left:auto;gap:14px}
+ .nav{padding:0 14px 13px;gap:20px}
+ .container{padding:0 14px;margin-top:17px}
+ .hero{padding:27px 23px;min-height:300px;align-items:flex-start}
+ .hero-content{max-width:100%}
+ .hero h1{font-size:32px;max-width:300px}
+ .hero p{font-size:13px;max-width:270px}
+ .hero-visual{right:10px;bottom:12px;top:auto;transform:none;font-size:65px;opacity:.75}
+ .trust{grid-template-columns:1fr;gap:9px;margin:15px 0 30px}
+ .trust-item{padding:12px}
+ .section{margin-top:32px}
+ .heading h2{font-size:20px}
+ .categories{grid-template-columns:repeat(2,1fr);gap:9px}
+ .category img{height:105px}
+ .products{gap:10px}
+ .product-image img{height:140px}
+ .product-info{padding:11px}
+ .price{font-size:13px}
+ .add{padding:9px;font-size:11px}
+ .footer-inner{grid-template-columns:1fr;gap:25px}
+}
 </style>
 </head>
 <body>
 
-<div class="top">🎉 TRUZDE MARKET — Xarid qilish endi yanada oson!</div>
+<div class="topbar">✦ TRUZDE MARKET — Xarid qilishning yangi va qulay usuli</div>
 
-<header>
- <div class="head">
-  <div class="logo">TRUZDE<span>.</span> MARKET</div>
+<header class="header">
+ <div class="header-main">
+  <a href="#" class="logo">TRUZDE<span>.</span> MARKET</a>
   <div class="search">
-   <input id="search" placeholder="Mahsulotlarni qidiring..." oninput="renderProducts()">
+   <input id="search" placeholder="Sevimli mahsulotingizni qidiring..." oninput="renderProducts()">
    <button onclick="renderProducts()">⌕</button>
   </div>
-  <button class="headbtn" onclick="alert('Sevimlilar tez orada!')"><span>♡</span>Sevimli</button>
-  <button class="headbtn" onclick="openCart()"><span>🛒 <b class="cart-count" id="count">0</b></span>Savat</button>
+  <div class="actions">
+   <button class="action" onclick="alert('Sevimli mahsulotlar bo‘limi tez orada!')"><span class="symbol">♡</span>Sevimli</button>
+   <button class="action" onclick="openCart()"><span class="symbol">🛒 <b class="counter" id="count">0</b></span>Savat</button>
+  </div>
  </div>
- <nav>
+ <nav class="nav">
   <a href="#">Bosh sahifa</a>
   <a href="#categories">Kategoriyalar</a>
-  <a href="#products">Mahsulotlar</a>
+  <a href="#products">Barcha mahsulotlar</a>
   <a href="#footer">Biz haqimizda</a>
  </nav>
 </header>
 
-<main>
+<main class="container">
+
  <section class="hero">
-  <div>
-   <h1>Yangi mahsulotlar, yangi qulaylik!</h1>
-   <p>Sevimli oziq-ovqatlaringiz bir joyda.</p>
-   <button onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Xarid qilish →</button>
+  <div class="hero-content">
+   <div class="eyebrow">TRUZDE MARKET • ONLINE SUPERMARKET</div>
+   <h1>Har kuni yangi. Har kuni siz uchun.</h1>
+   <p>Saralangan oziq-ovqat mahsulotlari, qulay xarid va ishonchli xizmat — barchasi bir joyda.</p>
+   <button class="primary" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Xaridni boshlash →</button>
   </div>
-  <div class="hero-art">🛒🥑🍎</div>
+  <div class="hero-visual">🛒🥑🍎</div>
+ </section>
+
+ <section class="trust">
+  <div class="trust-item">
+   <span class="trust-icon">🚚</span>
+   <div><b>Qulay yetkazib berish</b><small>Buyurtmangiz eshigingizgacha</small></div>
+  </div>
+  <div class="trust-item">
+   <span class="trust-icon">🥬</span>
+   <div><b>Yangi mahsulotlar</b><small>Saralangan oziq-ovqatlar</small></div>
+  </div>
+  <div class="trust-item">
+   <span class="trust-icon">🛍️</span>
+   <div><b>Qulay xarid</b><small>Bir necha bosqichda buyurtma</small></div>
+  </div>
  </section>
 
  <section class="section" id="categories">
-  <div class="section-title"><h2>Mahsulot kategoriyalari</h2></div>
+  <div class="heading">
+   <div><h2>Kategoriyalar</h2><p>O‘zingizga kerakli mahsulotlarni tanlang</p></div>
+  </div>
   <div class="categories">
-   <div class="cat active" onclick="filterCategory('Barchasi',this)"><div class="emoji">🛍️</div><p>Barchasi</p></div>
-   <div class="cat" onclick="filterCategory('Meva va sabzavotlar',this)"><div class="emoji">🍎</div><p>Meva va sabzavotlar</p></div>
-   <div class="cat" onclick="filterCategory('Sut mahsulotlari',this)"><div class="emoji">🥛</div><p>Sut mahsulotlari</p></div>
-   <div class="cat" onclick="filterCategory('Go‘sht',this)"><div class="emoji">🥩</div><p>Go‘sht</p></div>
-   <div class="cat" onclick="filterCategory('Ichimliklar',this)"><div class="emoji">🥤</div><p>Ichimliklar</p></div>
-   <div class="cat" onclick="filterCategory('Shirinliklar',this)"><div class="emoji">🍫</div><p>Shirinliklar</p></div>
+   <div class="category active" onclick="filterCategory('Barchasi',this)">
+    <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?w=400" alt="Barcha mahsulotlar">
+    <span>Barchasi</span>
+   </div>
+   <div class="category" onclick="filterCategory('Meva va sabzavotlar',this)">
+    <img src="https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=400" alt="Meva va sabzavotlar">
+    <span>Meva va sabzavotlar</span>
+   </div>
+   <div class="category" onclick="filterCategory('Sut mahsulotlari',this)">
+    <img src="https://images.unsplash.com/photo-1628088062854-d1870b4553da?w=400" alt="Sut mahsulotlari">
+    <span>Sut mahsulotlari</span>
+   </div>
+   <div class="category" onclick="filterCategory('Go‘sht',this)">
+    <img src="https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?w=400" alt="Go‘sht">
+    <span>Go‘sht va parranda</span>
+   </div>
+   <div class="category" onclick="filterCategory('Ichimliklar',this)">
+    <img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400" alt="Ichimliklar">
+    <span>Ichimliklar</span>
+   </div>
+   <div class="category" onclick="filterCategory('Shirinliklar',this)">
+    <img src="https://images.unsplash.com/photo-1511381939415-e44015466834?w=400" alt="Shirinliklar">
+    <span>Shirinliklar</span>
+   </div>
   </div>
  </section>
 
  <section class="section" id="products">
-  <div class="section-title"><h2>Ommabop mahsulotlar</h2><span style="color:#888;font-size:13px">TRUZDE MARKET</span></div>
+  <div class="heading">
+   <div><h2>Barcha mahsulotlar</h2><p>Kerakli mahsulotni tanlang va savatga qo‘shing</p></div>
+  </div>
+  <div class="filters">
+   <button class="filter active" onclick="sortProducts('all',this)">Barchasi</button>
+   <button class="filter" onclick="sortProducts('cheap',this)">Arzon narxlar</button>
+   <button class="filter" onclick="sortProducts('expensive',this)">Qimmat narxlar</button>
+  </div>
   <div class="products" id="productList"></div>
  </section>
+
 </main>
 
 <div id="cartPanel" onclick="if(event.target===this)closeCart()">
  <div class="cart-box">
-  <div class="cart-top"><h2>🛒 Savatingiz</h2><button onclick="closeCart()">✕</button></div>
+  <div class="cart-head"><h2>Savatingiz</h2><button onclick="closeCart()">✕</button></div>
   <div id="cartItems"></div>
   <div class="total" id="total">Jami: 0 so‘m</div>
-  <button class="checkout" onclick="alert('Buyurtma berish tizimi keyingi bosqichda ulanadi!')">Buyurtmani rasmiylashtirish</button>
+  <button class="checkout" onclick="alert('Buyurtma rasmiylashtirish tizimini keyingi bosqichda ulaymiz.')">Buyurtmani rasmiylashtirish →</button>
  </div>
 </div>
 
-<footer id="footer">
+<footer class="footer" id="footer">
  <div class="footer-inner">
-  <div><div class="logo" style="color:white">TRUZDE MARKET</div><p>Barchasi bir joyda!</p></div>
-  <div><b>Bizning manzilimiz</b><p>Samarqand viloyati, Kattaqo‘rg‘on tumani,<br>Shoh ko‘chasi</p></div>
-  <div><b>Mijozlarga xizmat</b><p>Buyurtmalar va yetkazib berish</p></div>
+  <div>
+   <h3>TRUZDE MARKET</h3>
+   <p>Har kuni yangi. Har kuni siz uchun.<br>Qulay onlayn oziq-ovqat xaridlari.</p>
+  </div>
+  <div>
+   <h4>Ma'lumotlar</h4>
+   <p>Bosh sahifa<br>Kategoriyalar<br>Barcha mahsulotlar</p>
+  </div>
+  <div>
+   <h4>Bizning manzil</h4>
+   <p>Samarqand viloyati,<br>Kattaqo‘rg‘on tumani,<br>Shoh ko‘chasi</p>
+  </div>
  </div>
+ <div class="copyright">© 2026 TRUZDE MARKET. Barcha huquqlar himoyalangan.</div>
 </footer>
 
 <script>
 const products=[
- {id:1,name:"Qizil olma",price:12000,cat:"Meva va sabzavotlar",img:"https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=500"},
- {id:2,name:"Banan",price:18000,cat:"Meva va sabzavotlar",img:"https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=500"},
- {id:3,name:"Yangi sut 1 litr",price:14000,cat:"Sut mahsulotlari",img:"https://images.unsplash.com/photo-1563636619-e9143da7973b?w=500"},
- {id:4,name:"Tovuq go‘shti",price:35000,cat:"Go‘sht",img:"https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=500"},
- {id:5,name:"Apelsin",price:22000,cat:"Meva va sabzavotlar",img:"https://images.unsplash.com/photo-1547514701-42782101795e?w=500"},
- {id:6,name:"Shokolad",price:16000,cat:"Shirinliklar",img:"https://images.unsplash.com/photo-1548907040-4d42f9e7b5f5?w=500"},
- {id:7,name:"Apelsin sharbati",price:19000,cat:"Ichimliklar",img:"https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=500"},
- {id:8,name:"Pishloq",price:28000,cat:"Sut mahsulotlari",img:"https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=500"}
+ {id:1,name:"Qizil olma",price:12000,unit:"1 kg",cat:"Meva va sabzavotlar",img:"https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=500"},
+ {id:2,name:"Banan",price:18000,unit:"1 kg",cat:"Meva va sabzavotlar",img:"https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=500"},
+ {id:3,name:"Yangi sut",price:14000,unit:"1 litr",cat:"Sut mahsulotlari",img:"https://images.unsplash.com/photo-1563636619-e9143da7973b?w=500"},
+ {id:4,name:"Tovuq go‘shti",price:35000,unit:"1 kg",cat:"Go‘sht",img:"https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=500"},
+ {id:5,name:"Apelsin",price:22000,unit:"1 kg",cat:"Meva va sabzavotlar",img:"https://images.unsplash.com/photo-1547514701-42782101795e?w=500"},
+ {id:6,name:"Shokolad",price:16000,unit:"1 dona",cat:"Shirinliklar",img:"https://images.unsplash.com/photo-1548907040-4d42f9e7b5f5?w=500"},
+ {id:7,name:"Meva sharbati",price:19000,unit:"1 litr",cat:"Ichimliklar",img:"https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=500"},
+ {id:8,name:"Pishloq",price:28000,unit:"1 dona",cat:"Sut mahsulotlari",img:"https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=500"}
 ];
 let cart=[];
 let category="Barchasi";
+let sorting="all";
+
 function money(n){return n.toLocaleString("uz-UZ")+" so‘m"}
+
 function renderProducts(){
- const q=document.getElementById("search").value.toLowerCase();
- const list=products.filter(p=>(category==="Barchasi"||p.cat===category)&&p.name.toLowerCase().includes(q));
- document.getElementById("productList").innerHTML=list.length?list.map(p=>`
+ let q=document.getElementById("search").value.toLowerCase();
+ let list=products.filter(p=>
+ (category==="Barchasi"||p.cat===category)&&p.name.toLowerCase().includes(q)
+ );
+ if(sorting==="cheap")list.sort((a,b)=>a.price-b.price);
+ if(sorting==="expensive")list.sort((a,b)=>b.price-a.price);
+
+ document.getElementById("productList").innerHTML=list.length?
+ list.map(p=>`
  <article class="product">
- <img src="${p.img}" alt="${p.name}" loading="lazy">
- <div class="product-info">
- <h3>${p.name}</h3>
- <div class="price">${money(p.price)}</div>
- <button class="add" onclick="addCart(${p.id})">+ Savatga qo‘shish</button>
- </div></article>`).join(""):'<div class="empty">Mahsulot topilmadi</div>';
+  <div class="product-image">
+   <img src="${p.img}" alt="${p.name}" loading="lazy">
+   <button class="favorite" onclick="this.textContent=this.textContent==='♡'?'♥':'♡'">♡</button>
+  </div>
+  <div class="product-info">
+   <h3>${p.name}</h3>
+   <div class="unit">${p.unit}</div>
+   <div class="product-bottom">
+    <div class="price">${money(p.price)}</div>
+    <button class="add" onclick="addCart(${p.id})">+ Savat</button>
+   </div>
+  </div>
+ </article>`).join("")
+ :'<div class="empty">Mahsulot topilmadi</div>';
 }
+
 function filterCategory(c,el){
  category=c;
- document.querySelectorAll(".cat").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".category").forEach(x=>x.classList.remove("active"));
  el.classList.add("active");
  renderProducts();
 }
+
+function sortProducts(type,el){
+ sorting=type;
+ document.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));
+ el.classList.add("active");
+ renderProducts();
+}
+
 function addCart(id){
  let item=cart.find(x=>x.id===id);
  if(item)item.qty++;
  else cart.push({id,qty:1});
  updateCart();
 }
+
 function updateCart(){
  let count=cart.reduce((s,x)=>s+x.qty,0);
  document.getElementById("count").textContent=count;
  let total=0;
- document.getElementById("cartItems").innerHTML=cart.length?cart.map(x=>{
+ document.getElementById("cartItems").innerHTML=cart.length?
+ cart.map(x=>{
   let p=products.find(y=>y.id===x.id);
   total+=p.price*x.qty;
-  return `<div class="cart-row"><div><b>${p.name}</b><br>${money(p.price)} × ${x.qty}</div><div><button onclick="changeQty(${p.id},-1)">−</button> ${x.qty} <button onclick="changeQty(${p.id},1)">+</button></div></div>`;
- }).join(""):'<div class="empty">Savatingiz hozircha bo‘sh 🛒</div>';
+  return `<div class="cart-row">
+   <div><b>${p.name}</b><br>${money(p.price)} × ${x.qty}</div>
+   <div><button onclick="changeQty(${p.id},-1)">−</button> ${x.qty} <button onclick="changeQty(${p.id},1)">+</button></div>
+  </div>`;
+ }).join("")
+ :'<div class="empty">Savatingiz hozircha bo‘sh 🛒</div>';
  document.getElementById("total").textContent="Jami: "+money(total);
 }
+
 function changeQty(id,d){
- let x=cart.find(y=>y.id===id);
- if(!x)return;
- x.qty+=d;
- if(x.qty<=0)cart=cart.filter(y=>y.id!==id);
+ let item=cart.find(x=>x.id===id);
+ if(!item)return;
+ item.qty+=d;
+ if(item.qty<=0)cart=cart.filter(x=>x.id!==id);
  updateCart();
 }
-function openCart(){document.getElementById("cartPanel").style.display="flex";updateCart()}
-function closeCart(){document.getElementById("cartPanel").style.display="none"}
+function openCart(){
+ document.getElementById("cartPanel").style.display="flex";
+ updateCart();
+}
+function closeCart(){
+ document.getElementById("cartPanel").style.display="none";
+}
 renderProducts();
 updateCart();
 </script>
