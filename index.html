@@ -161,7 +161,6 @@ textarea.form-control{min-height:85px;resize:vertical}
   </section>
 </main>
 
-<!-- Savat -->
 <div id="cartPanel" onclick="if(event.target===this)closeCart()">
   <div class="cart-box">
     <div class="cart-head"><h2>Savatingiz</h2><button onclick="closeCart()">✕</button></div>
@@ -171,7 +170,6 @@ textarea.form-control{min-height:85px;resize:vertical}
   </div>
 </div>
 
-<!-- Buyurtma oynasi -->
 <div class="modal" id="checkoutModal">
   <div class="modal-box">
     <h2>Buyurtmani rasmiylashtirish</h2>
@@ -209,7 +207,7 @@ textarea.form-control{min-height:85px;resize:vertical}
       <button class="cancel-order" onclick="closeCheckout()">Bekor qilish</button>
       <button class="submit-order" id="submitOrderBtn" onclick="sendOrder()">Buyurtmani yuborish</button>
     </div>
-    <p class="order-note">Ism va telefon majburiy. Yetkazib berish tanlansa, manzil ham kiritiladi.</p>
+    <p class="order-note">Ism va telefon majburiy. Yetkazib berish tanlansa, manzil ham kiritilishi kerak.</p>
   </div>
 </div>
 
@@ -420,7 +418,8 @@ async function sendOrder(){
   button.textContent="Yuborilmoqda...";
 
   try{
-    const {data,error}=await db.from("orders").insert([{
+    // 1. Buyurtmani avval Supabase bazasiga saqlaymiz.
+    const {data:order,error:orderError}=await db.from("orders").insert([{
       customer_name:name,
       customer_phone:phone,
       delivery_method:method,
@@ -430,9 +429,15 @@ async function sendOrder(){
       status:"pending"
     }]).select("id").single();
 
-    if(error)throw error;
+    if(orderError)throw orderError;
 
-    alert("Buyurtmangiz qabul qilindi! Tez orada siz bilan bog‘lanamiz.");
+    // 2. Saqlangan buyurtma ID sini Telegram Edge Function'ga yuboramiz.
+    const {data:telegramData,error:telegramError}=await db.functions.invoke(
+      "telegram-order-notify",
+      {body:{order_id:order.id}}
+    );
+
+    // 3. Telegram xatosi bo‘lsa ham buyurtma bazada saqlangan bo‘ladi.
     cart=[];
     updateCart();
     $("customerName").value="";
@@ -441,9 +446,17 @@ async function sendOrder(){
     $("deliveryMethod").value="delivery";
     changeDeliveryMethod();
     closeCheckout();
+
+    if(telegramError || !telegramData?.success){
+      console.error("Telegram yuborish xatosi:",telegramError,telegramData);
+      alert("Buyurtmangiz qabul qilindi va bazaga saqlandi. Lekin Telegram xabari yuborilmadi. Admin paneldan buyurtmani tekshiring.");
+    }else{
+      alert("Buyurtmangiz qabul qilindi! Telegram orqali ham xabar yuborildi. Tez orada siz bilan bog‘lanamiz.");
+    }
+
   }catch(error){
     console.error("Buyurtma xatosi:",error);
-    alert("Buyurtmani yuborishda xatolik: "+error.message);
+    alert("Buyurtmani saqlashda xatolik: "+(error.message||"Noma’lum xatolik"));
   }finally{
     button.disabled=false;
     button.textContent="Buyurtmani yuborish";
