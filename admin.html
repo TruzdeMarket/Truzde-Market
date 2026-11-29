@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#241442">
 <title>TRUZDE MARKET | Admin panel</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#f5f3f9;color:#261d39}
@@ -58,6 +59,7 @@ td .btn{padding:7px 10px;font-size:11px}
 .status{font-size:11px;padding:6px 8px;border-radius:20px;background:#f0eaff;color:#6036c9}
 #message{position:fixed;bottom:20px;right:20px;background:#21163a;color:white;padding:14px 20px;border-radius:10px;display:none;z-index:99;max-width:90%}
 .empty{text-align:center;color:#888;padding:30px}
+
 @media(max-width:750px){
  .sidebar{width:65px;padding:15px 6px}
  .brand{font-size:0;padding:10px 4px 25px}
@@ -74,19 +76,24 @@ td .btn{padding:7px 10px;font-size:11px}
 }
 </style>
 </head>
+
 <body>
 
 <section id="login">
  <div class="login-box">
   <div class="logo">TRUZDE MARKET</div>
   <p>Administrator boshqaruv tizimi</p>
+
   <form id="loginForm">
    <label>Admin email</label>
    <input id="email" type="email" placeholder="Email manzilingiz" required>
+
    <label>Parol</label>
    <input id="password" type="password" placeholder="Maxfiy parol" required>
+
    <button class="btn btn-full" type="submit">Admin panelga kirish →</button>
   </form>
+
   <div class="error" id="loginError"></div>
  </div>
 </section>
@@ -95,6 +102,7 @@ td .btn{padding:7px 10px;font-size:11px}
  <aside class="sidebar">
   <div class="brand">TRUZDE<span>.</span> MARKET</div>
   <small>ASOSIY BOSHQARUV</small>
+
   <button class="navbtn active" data-page="dashboard">▦ <span> Boshqaruv</span></button>
   <button class="navbtn" data-page="products">▣ <span> Mahsulotlar</span></button>
   <button class="navbtn" data-page="categories">▤ <span> Kategoriyalar</span></button>
@@ -104,7 +112,10 @@ td .btn{padding:7px 10px;font-size:11px}
 
  <main class="main">
   <header class="top">
-   <div><h1 id="pageTitle">Boshqaruv paneli</h1><p class="muted">TRUZDE MARKET boshqaruv markazi</p></div>
+   <div>
+    <h1 id="pageTitle">Boshqaruv paneli</h1>
+    <p class="muted">TRUZDE MARKET boshqaruv markazi</p>
+   </div>
    <span class="badge">● Admin faol</span>
   </header>
 
@@ -114,6 +125,7 @@ td .btn{padding:7px 10px;font-size:11px}
     <div class="card"><small>Jami buyurtmalar</small><strong id="statOrders">0</strong></div>
     <div class="card"><small>Kategoriyalar</small><strong id="statCategories">0</strong></div>
    </div>
+
    <div class="panel">
     <h2>Oxirgi buyurtmalar</h2>
     <div id="recentOrders" class="empty">Ma'lumot yuklanmoqda...</div>
@@ -123,51 +135,129 @@ td .btn{padding:7px 10px;font-size:11px}
   <section class="page" id="products">
    <div class="panel">
     <h2 id="productFormTitle">Yangi mahsulot qo‘shish</h2>
+
     <form id="productForm">
      <input type="hidden" id="productId">
+
      <div class="grid2">
-      <div><label>Mahsulot nomi</label><input id="pName" required placeholder="Masalan: Qizil olma"></div>
-      <div><label>Kategoriya</label><select id="pCategory"><option value="">Kategoriyani tanlang</option></select></div>
-      <div><label>Narxi (so‘m)</label><input id="pPrice" type="number" min="0" required placeholder="12000"></div>
-      <div><label>O‘lchov birligi</label><select id="pUnit"><option value="kg">Kilogramm</option><option value="dona">Dona</option><option value="litr">Litr</option><option value="qadoq">Qadoq</option><option value="gramm">Gramm</option></select></div>
-      <div><label>Ombordagi soni</label><input id="pStock" type="number" min="0" value="0"></div>
-      <div><label>Rasm URL manzili</label><input id="pImage" type="url" placeholder="https://..."></div>
+      <div>
+       <label>Mahsulot nomi</label>
+       <input id="pName" required placeholder="Masalan: Qizil olma">
+      </div>
+
+      <div>
+       <label>Kategoriya</label>
+       <select id="pCategory">
+        <option value="">Kategoriyani tanlang</option>
+       </select>
+      </div>
+
+      <div>
+       <label>Narxi (so‘m)</label>
+       <input id="pPrice" type="number" min="0" required placeholder="12000">
+      </div>
+
+      <div>
+       <label>O‘lchov birligi</label>
+       <select id="pUnit">
+        <option value="kg">Kilogramm</option>
+        <option value="dona">Dona</option>
+        <option value="litr">Litr</option>
+        <option value="qadoq">Qadoq</option>
+        <option value="gramm">Gramm</option>
+       </select>
+      </div>
+
+      <div>
+       <label>Ombordagi soni</label>
+       <input id="pStock" type="number" min="0" value="0">
+      </div>
+
+      <div>
+       <label>Rasm URL manzili</label>
+       <input id="pImage" type="url" placeholder="https://...">
+      </div>
      </div>
+
      <label>Mahsulot haqida</label>
      <textarea id="pDescription" rows="3" placeholder="Mahsulot tavsifi"></textarea>
+
      <div class="actions">
       <button class="btn" type="submit">Saqlash</button>
       <button class="btn-light" type="button" id="cancelEdit">Tozalash</button>
      </div>
     </form>
    </div>
+
    <div class="panel">
     <h2>Barcha mahsulotlar</h2>
-    <div class="table-wrap"><table><thead><tr><th>Rasm</th><th>Nomi</th><th>Narxi</th><th>Qoldiq</th><th>Amallar</th></tr></thead><tbody id="productRows"></tbody></table></div>
+    <div class="table-wrap">
+     <table>
+      <thead>
+       <tr>
+        <th>Rasm</th><th>Nomi</th><th>Narxi</th><th>Qoldiq</th><th>Amallar</th>
+       </tr>
+      </thead>
+      <tbody id="productRows"></tbody>
+     </table>
+    </div>
    </div>
   </section>
 
   <section class="page" id="categories">
    <div class="panel">
     <h2>Kategoriya qo‘shish</h2>
+
     <form id="categoryForm">
      <div class="grid2">
-      <div><label>Kategoriya nomi</label><input id="cName" required placeholder="Meva va sabzavotlar"></div>
-      <div><label>Rasm URL (ixtiyoriy)</label><input id="cImage" type="url" placeholder="https://..."></div>
+      <div>
+       <label>Kategoriya nomi</label>
+       <input id="cName" required placeholder="Meva va sabzavotlar">
+      </div>
+
+      <div>
+       <label>Rasm URL (ixtiyoriy)</label>
+       <input id="cImage" type="url" placeholder="https://...">
+      </div>
      </div>
+
      <button class="btn">Kategoriya yaratish</button>
     </form>
    </div>
+
    <div class="panel">
     <h2>Kategoriyalar ro‘yxati</h2>
-    <div class="table-wrap"><table><thead><tr><th>Nomi</th><th>Slug</th><th>Amal</th></tr></thead><tbody id="categoryRows"></tbody></table></div>
+    <div class="table-wrap">
+     <table>
+      <thead>
+       <tr><th>Nomi</th><th>Slug</th><th>Amal</th></tr>
+      </thead>
+      <tbody id="categoryRows"></tbody>
+     </table>
+    </div>
    </div>
   </section>
 
   <section class="page" id="orders">
    <div class="panel">
     <h2>Barcha buyurtmalar</h2>
-    <div class="table-wrap"><table><thead><tr><th>Sana</th><th>Mijoz</th><th>Telefon</th><th>Yetkazish</th><th>Jami</th><th>Holati</th><th>Amal</th></tr></thead><tbody id="orderRows"></tbody></table></div>
+
+    <div class="table-wrap">
+     <table>
+      <thead>
+       <tr>
+        <th>Sana</th>
+        <th>Mijoz</th>
+        <th>Telefon</th>
+        <th>Yetkazish</th>
+        <th>Jami</th>
+        <th>Holati</th>
+        <th>Amal</th>
+       </tr>
+      </thead>
+      <tbody id="orderRows"></tbody>
+     </table>
+    </div>
    </div>
   </section>
  </main>
@@ -180,48 +270,74 @@ const SUPABASE_URL="https://oeqztvqzpmkdkxftteng.supabase.co";
 const SUPABASE_KEY="sb_publishable_cbaBTPhi9fN09xZ6_idGDQ_cLIeSy9m";
 
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
 let categories=[];
 let products=[];
 let orders=[];
 
 const $=id=>document.getElementById(id);
-function money(n){return Number(n||0).toLocaleString("uz-UZ")+" so‘m"}
+
+function money(n){
+ return Number(n||0).toLocaleString("uz-UZ")+" so‘m";
+}
+
 function notify(t){
  $("message").textContent=t;
  $("message").style.display="block";
  setTimeout(()=>$("message").style.display="none",3500);
 }
-function errorText(e){return e?.message||"Noma'lum xatolik"}
+
+function errorText(e){
+ return e?.message||"Noma'lum xatolik";
+}
 
 async function checkAdmin(){
  const {data:{session}}=await db.auth.getSession();
- if(!session){showLogin();return}
+
+ if(!session){
+  showLogin();
+  return;
+ }
+
  const {data,error}=await db.from("profiles")
   .select("role").eq("id",session.user.id).maybeSingle();
+
  if(error||!data||data.role!=="admin"){
   await db.auth.signOut();
   showLogin();
   $("loginError").textContent="Bu akkaunt administrator emas.";
   return;
  }
+
  $("login").style.display="none";
  $("app").style.display="block";
+
  await loadAll();
 }
+
 function showLogin(){
  $("login").style.display="flex";
  $("app").style.display="none";
 }
+
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();
+
  $("loginError").textContent="Tekshirilmoqda...";
+
  const {error}=await db.auth.signInWithPassword({
   email:$("email").value.trim(),
   password:$("password").value
  });
- if(error){$("loginError").textContent=errorText(error);return}
+
+ if(error){
+  $("loginError").textContent=errorText(error);
+  return;
+ }
+
  await checkAdmin();
 });
+
 $("logout").onclick=async()=>{
  await db.auth.signOut();
  showLogin();
@@ -231,8 +347,10 @@ document.querySelectorAll(".navbtn[data-page]").forEach(b=>{
  b.onclick=()=>{
   document.querySelectorAll(".navbtn").forEach(x=>x.classList.remove("active"));
   b.classList.add("active");
+
   document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
   $(b.dataset.page).classList.add("active");
+
   $("pageTitle").textContent={
    dashboard:"Boshqaruv paneli",
    products:"Mahsulotlar",
@@ -243,77 +361,172 @@ document.querySelectorAll(".navbtn[data-page]").forEach(b=>{
 });
 
 async function loadAll(){
- await Promise.all([loadCategories(),loadProducts(),loadOrders()]);
+ await Promise.all([
+  loadCategories(),
+  loadProducts(),
+  loadOrders()
+ ]);
+
  renderDashboard();
 }
 
 async function loadCategories(){
- const {data,error}=await db.from("categories").select("*").order("name");
- if(error){notify("Kategoriyalar: "+errorText(error));return}
+ const {data,error}=await db.from("categories")
+  .select("*").order("name");
+
+ if(error){
+  notify("Kategoriyalar: "+errorText(error));
+  return;
+ }
+
  categories=data||[];
+
  $("categoryRows").innerHTML=categories.map(c=>`
- <tr><td>${safe(c.name)}</td><td>${safe(c.slug)}</td>
- <td><button class="btn-danger" onclick="deleteCategory('${c.id}')">O‘chirish</button></td></tr>
+  <tr>
+   <td>${safe(c.name)}</td>
+   <td>${safe(c.slug)}</td>
+   <td>
+    <button class="btn-danger" onclick="deleteCategory('${c.id}')">O‘chirish</button>
+   </td>
+  </tr>
  `).join("")||'<tr><td colspan="3" class="empty">Kategoriyalar yo‘q</td></tr>';
- $("pCategory").innerHTML='<option value="">Kategoriyani tanlang</option>'+
- categories.map(c=>`<option value="${c.id}">${safe(c.name)}</option>`).join("");
+
+ $("pCategory").innerHTML=
+  '<option value="">Kategoriyani tanlang</option>'+
+  categories.map(c=>`<option value="${c.id}">${safe(c.name)}</option>`).join("");
+
  $("statCategories").textContent=categories.length;
 }
+
 async function loadProducts(){
- const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
- if(error){notify("Mahsulotlar: "+errorText(error));return}
+ const {data,error}=await db.from("products")
+  .select("*").order("created_at",{ascending:false});
+
+ if(error){
+  notify("Mahsulotlar: "+errorText(error));
+  return;
+ }
+
  products=data||[];
+
  $("productRows").innerHTML=products.map(p=>`
- <tr><td>${p.image_url?`<img src="${safe(p.image_url)}" alt="">`:"—"}</td>
- <td>${safe(p.name)}</td><td>${money(p.price)}</td><td>${p.stock}</td>
- <td><div class="actions">
- <button class="btn" onclick="editProduct('${p.id}')">Tahrirlash</button>
- <button class="btn-danger" onclick="deleteProduct('${p.id}')">O‘chirish</button>
- </div></td></tr>
+  <tr>
+   <td>${p.image_url?`<img src="${safe(p.image_url)}" alt="">`:"—"}</td>
+   <td>${safe(p.name)}</td>
+   <td>${money(p.price)}</td>
+   <td>${p.stock}</td>
+   <td>
+    <div class="actions">
+     <button class="btn" onclick="editProduct('${p.id}')">Tahrirlash</button>
+     <button class="btn-danger" onclick="deleteProduct('${p.id}')">O‘chirish</button>
+    </div>
+   </td>
+  </tr>
  `).join("")||'<tr><td colspan="5" class="empty">Mahsulotlar hali qo‘shilmagan</td></tr>';
+
  $("statProducts").textContent=products.length;
 }
+
 async function loadOrders(){
- const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false});
- if(error){notify("Buyurtmalar: "+errorText(error));return}
+ const {data,error}=await db.from("orders")
+  .select("*").order("created_at",{ascending:false});
+
+ if(error){
+  notify("Buyurtmalar: "+errorText(error));
+  return;
+ }
+
  orders=data||[];
+
  $("orderRows").innerHTML=orders.map(o=>`
- <tr><td>${new Date(o.created_at).toLocaleString("uz-UZ")}</td>
- <td>${safe(o.customer_name)}</td><td>${safe(o.customer_phone)}</td>
- <td>${o.delivery_method==="courier"?"Kuryer":"Olib ketish"}</td>
- <td>${money(o.total_amount)}</td>
- <td><select onchange="changeStatus('${o.id}',this.value)">
- ${["pending","confirmed","preparing","delivering","completed","cancelled"].map(s=>
- `<option value="${s}" ${o.status===s?"selected":""}>${statusName(s)}</option>`).join("")}
- </select></td><td><span class="status">${statusName(o.status)}</span></td></tr>
+  <tr>
+   <td>${new Date(o.created_at).toLocaleString("uz-UZ")}</td>
+   <td>${safe(o.customer_name)}</td>
+   <td>${safe(o.customer_phone)}</td>
+   <td>${deliveryName(o.delivery_method)}</td>
+   <td>${money(o.total_amount)}</td>
+   <td>
+    <select onchange="changeStatus('${o.id}',this.value)">
+     ${["pending","confirmed","preparing","delivering","completed","cancelled"].map(s=>
+      `<option value="${s}" ${o.status===s?"selected":""}>${statusName(s)}</option>`
+     ).join("")}
+    </select>
+   </td>
+   <td><span class="status">${statusName(o.status)}</span></td>
+  </tr>
  `).join("")||'<tr><td colspan="7" class="empty">Buyurtmalar hali yo‘q</td></tr>';
+
  $("statOrders").textContent=orders.length;
- $("recentOrders").innerHTML=orders.length?
- `<div class="muted">${orders.slice(0,5).map(o=>safe(o.customer_name)+" — "+money(o.total_amount)+" — "+statusName(o.status)).join("<br><br>")}</div>`
- :'<div class="empty">Hozircha buyurtmalar mavjud emas</div>';
+
+ $("recentOrders").innerHTML=orders.length
+  ? `<div class="muted">${orders.slice(0,5).map(o=>
+      safe(o.customer_name)+" — "+money(o.total_amount)+" — "+statusName(o.status)
+     ).join("<br><br>")}</div>`
+  : '<div class="empty">Hozircha buyurtmalar mavjud emas</div>';
 }
+
+function deliveryName(method){
+ if(method==="delivery" || method==="courier"){
+  return "Yetkazib berish";
+ }
+
+ if(method==="pickup"){
+  return "Olib ketish";
+ }
+
+ return safe(method||"Ko‘rsatilmagan");
+}
+
 function statusName(s){
- return ({pending:"Yangi",confirmed:"Tasdiqlangan",preparing:"Tayyorlanmoqda",delivering:"Yetkazilmoqda",completed:"Yakunlangan",cancelled:"Bekor qilingan"})[s]||s;
+ return ({
+  pending:"Yangi",
+  confirmed:"Tasdiqlangan",
+  preparing:"Tayyorlanmoqda",
+  delivering:"Yetkazilmoqda",
+  completed:"Yakunlangan",
+  cancelled:"Bekor qilingan"
+ })[s]||s;
 }
+
 function renderDashboard(){
  $("statProducts").textContent=products.length;
  $("statCategories").textContent=categories.length;
  $("statOrders").textContent=orders.length;
 }
+
 function safe(v){
- return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ return String(v??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
 }
+
 function slugify(s){
- return s.toLowerCase().trim().replace(/[‘’']/g,"").replace(/[^a-z0-9\u0400-\u04ff]+/g,"-").replace(/^-|-$/g,"");
+ return s.toLowerCase().trim()
+  .replace(/[‘’']/g,"")
+  .replace(/[^a-z0-9\u0400-\u04ff]+/g,"-")
+  .replace(/^-|-$/g,"");
 }
 
 $("categoryForm").onsubmit=async e=>{
  e.preventDefault();
+
  const name=$("cName").value.trim();
+
  const {error}=await db.from("categories").insert({
-  name,slug:slugify(name),image_url:$("cImage").value.trim()||null
+  name,
+  slug:slugify(name),
+  image_url:$("cImage").value.trim()||null
  });
- if(error){notify(errorText(error));return}
+
+ if(error){
+  notify(errorText(error));
+  return;
+ }
+
  $("categoryForm").reset();
  await loadCategories();
  notify("Kategoriya yaratildi!");
@@ -321,14 +534,23 @@ $("categoryForm").onsubmit=async e=>{
 
 window.deleteCategory=async id=>{
  if(!confirm("Kategoriyani o‘chirmoqchimisiz?"))return;
+
  const {error}=await db.from("categories").delete().eq("id",id);
- if(error){notify(errorText(error));return}
- await loadCategories();notify("Kategoriya o‘chirildi");
+
+ if(error){
+  notify(errorText(error));
+  return;
+ }
+
+ await loadCategories();
+ notify("Kategoriya o‘chirildi");
 };
 
 $("productForm").onsubmit=async e=>{
  e.preventDefault();
+
  const id=$("productId").value;
+
  const row={
   name:$("pName").value.trim(),
   category_id:$("pCategory").value||null,
@@ -339,16 +561,26 @@ $("productForm").onsubmit=async e=>{
   description:$("pDescription").value.trim()||null,
   updated_at:new Date().toISOString()
  };
- const result=id?
-  await db.from("products").update(row).eq("id",id):
-  await db.from("products").insert(row);
- if(result.error){notify(errorText(result.error));return}
+
+ const result=id
+  ? await db.from("products").update(row).eq("id",id)
+  : await db.from("products").insert(row);
+
+ if(result.error){
+  notify(errorText(result.error));
+  return;
+ }
+
  clearProductForm();
- await loadProducts();notify(id?"Mahsulot yangilandi!":"Mahsulot qo‘shildi!");
+ await loadProducts();
+
+ notify(id?"Mahsulot yangilandi!":"Mahsulot qo‘shildi!");
 };
+
 window.editProduct=id=>{
  const p=products.find(x=>x.id===id);
  if(!p)return;
+
  $("productId").value=p.id;
  $("pName").value=p.name;
  $("pCategory").value=p.category_id||"";
@@ -357,31 +589,49 @@ window.editProduct=id=>{
  $("pStock").value=p.stock;
  $("pImage").value=p.image_url||"";
  $("pDescription").value=p.description||"";
+
  $("productFormTitle").textContent="Mahsulotni tahrirlash";
+
  document.querySelector('[data-page="products"]').click();
  window.scrollTo(0,0);
 };
+
 window.deleteProduct=async id=>{
  if(!confirm("Mahsulotni o‘chirmoqchimisiz?"))return;
+
  const {error}=await db.from("products").delete().eq("id",id);
- if(error){notify(errorText(error));return}
- await loadProducts();notify("Mahsulot o‘chirildi");
+
+ if(error){
+  notify(errorText(error));
+  return;
+ }
+
+ await loadProducts();
+ notify("Mahsulot o‘chirildi");
 };
+
 function clearProductForm(){
  $("productForm").reset();
  $("productId").value="";
  $("productFormTitle").textContent="Yangi mahsulot qo‘shish";
 }
+
 $("cancelEdit").onclick=clearProductForm;
 
 window.changeStatus=async(id,status)=>{
- const {error}=await db.from("orders").update({status}).eq("id",id);
- if(error){notify(errorText(error));return}
- await loadOrders();notify("Buyurtma holati yangilandi");
+ const {error}=await db.from("orders")
+  .update({status}).eq("id",id);
+
+ if(error){
+  notify(errorText(error));
+  return;
+ }
+
+ await loadOrders();
+ notify("Buyurtma holati yangilandi");
 };
 
 checkAdmin();
 </script>
 </body>
 </html>
-
