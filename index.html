@@ -237,7 +237,7 @@ let categories=[];
 let subcategories=[];
 let products=[];
 let cart=[];
-let favorites=[];
+let favorites=JSON.parse(localStorage.getItem("truzde_favorites")||"[]");
 let activeCategory="all";
 let activeSubcategory="all";
 let deliveryMethod="delivery";
@@ -354,6 +354,39 @@ function selectSubcategory(id){
 }
 
 function renderProducts(){
+ const query=$("searchInput").value.trim().toLowerCase();
+
+ let list=products.filter(p=>{
+  const categoryMatch=activeCategory==="all"||p.category_id===activeCategory;
+  const subcategoryMatch=activeSubcategory==="all"||p.subcategory_id===activeSubcategory;
+  const searchMatch=!query||String(p.name||"").toLowerCase().includes(query);
+  return categoryMatch&&subcategoryMatch&&searchMatch;
+ });
+
+ const category=categories.find(c=>c.id===activeCategory);
+ const sub=subcategories.find(s=>s.id===activeSubcategory);
+ $("productsHeading").textContent=sub?sub.name:(category?category.name:"Mahsulotlar");
+
+ $("productList").innerHTML=list.map(p=>`
+  <article class="product">
+   <div style="position:relative">
+    <img src="${safe(p.image_url||"https://placehold.co/400x400")}"
+     alt="${safe(p.name)}"
+     onerror="this.src='https://placehold.co/400x400'">
+
+    <button onclick="toggleFavorite('${p.id}')"
+     style="position:absolute;right:8px;top:8px;background:white;border:0;border-radius:50%;width:35px;height:35px;font-size:22px;color:#e53970">
+     ${favorites.includes(p.id)?"♥":"♡"}
+    </button>
+   </div>
+
+   <div class="product-name">${safe(p.name)}</div>
+   <div class="price">${money(p.price)}</div>
+   <div class="unit">/ ${safe(p.unit||"dona")}</div>
+   <button class="add-btn" onclick="addToCart('${p.id}')">＋ Savatga qo‘shish</button>
+  </article>
+ `).join("")||'<div class="empty">Bu bo‘limda hozircha mahsulot yo‘q</div>';
+}
  const query=$("searchInput").value.trim().toLowerCase();
 
  let list=products.filter(p=>{
