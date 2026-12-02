@@ -693,7 +693,26 @@ function renderFavorites(){
 
 function removeFavorite(id){
  favorites=favorites.filter(x=>x!==id);
+ function toggleFavorite(id){
+ if(favorites.includes(id)){
+  favorites=favorites.filter(x=>x!==id);
+  toast("Sevimlilardan olib tashlandi");
+ }else{
+  favorites.push(id);
+  toast("Sevimlilarga qo‘shildi");
+ }
+
+ localStorage.setItem("truzde_favorites",JSON.stringify(favorites));
+ renderProducts();
  renderFavorites();
+}
+
+function removeFavorite(id){
+ favorites=favorites.filter(x=>x!==id);
+ localStorage.setItem("truzde_favorites",JSON.stringify(favorites));
+ renderFavorites();
+ renderProducts();
+}
 }
 
 loadStore();
