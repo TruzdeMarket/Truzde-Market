@@ -36,12 +36,14 @@ main{max-width:1100px;margin:auto;padding:17px 15px}
 .sub-btn{white-space:nowrap;border:1px solid #e8e1ee;background:white;border-radius:10px;padding:9px 14px;font-size:12px;color:#493b59}
 .sub-btn.active{background:#eee3ff;border:1px solid var(--purple);color:var(--purple);font-weight:bold}
 .products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
-.product{background:white;border:1px solid var(--line);border-radius:16px;padding:9px;min-width:0;display:flex;flex-direction:column}
+.product{background:white;border:1px solid var(--line);border-radius:16px;padding:9px;min-width:0;display:flex;flex-direction:column;position:relative}
 .product img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#fafafa;border-radius:11px}
 .product-name{font-size:13px;font-weight:bold;margin:10px 0 5px;line-height:1.35;min-height:34px}
 .price{font-size:16px;font-weight:900;color:var(--dark)}
 .unit{font-size:11px;color:#888;margin:3px 0 9px}
 .add-btn{border:0;background:var(--light);color:var(--purple);font-weight:bold;padding:11px 5px;border-radius:10px;font-size:12px;margin-top:auto}
+.heart-btn{position:absolute;top:15px;right:15px;width:35px;height:35px;border:0;border-radius:50%;background:white;box-shadow:0 2px 8px #0002;font-size:21px;color:#999;z-index:2}
+.heart-btn.active{color:#e33468}
 .empty{text-align:center;color:#888;padding:35px 10px;font-size:14px}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;height:68px;background:white;border-top:1px solid #eee;display:flex;justify-content:space-around;align-items:center;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
 .nav-item{border:0;background:none;color:#777;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;min-width:65px}
@@ -69,6 +71,10 @@ main{max-width:1100px;margin:auto;padding:17px 15px}
 .delivery-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .delivery-option{border:1px solid #e7e1ed;border-radius:12px;padding:13px 5px;background:white;font-size:12px;font-weight:bold}
 .delivery-option.active{border:2px solid var(--purple);background:#f5edff;color:var(--purple)}
+.payment-list{display:grid;gap:9px}
+.payment-option{border:1px solid #e7e1ed;border-radius:12px;padding:13px;background:white;text-align:left;font-size:13px}
+.payment-option.active{border:2px solid var(--purple);background:#f5edff;color:var(--purple)}
+.payment-option:disabled{opacity:.55;cursor:not-allowed}
 .notice{font-size:12px;color:#888;margin-top:12px;line-height:1.5}
 .map-link{display:block;margin-top:10px;color:var(--purple);font-size:13px}
 .toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%);background:#28133f;color:white;padding:13px 18px;border-radius:12px;font-size:13px;z-index:60;display:none;max-width:90%;text-align:center}
@@ -86,6 +92,7 @@ main{max-width:1100px;margin:auto;padding:17px 15px}
 </head>
 
 <body>
+
 <header>
  <div class="topbar">
   <div class="logo">TRUZDE. MARKET</div>
@@ -101,55 +108,57 @@ main{max-width:1100px;margin:auto;padding:17px 15px}
 </header>
 
 <main>
- <section class="page active" id="home">
-  <div class="hero">
-   <h2>TRUZDE MARKET</h2>
-   <p>Har kuni yangi, har kuni siz uchun</p>
-  </div>
 
-  <h3 class="section-title">Kategoriyalar</h3>
-  <div class="category-list" id="categoryList"></div>
+<section class="page active" id="home">
+ <div class="hero">
+  <h2>TRUZDE MARKET</h2>
+  <p>Har kuni yangi, har kuni siz uchun</p>
+ </div>
 
-  <div class="subcategory-wrap" id="subcategoryWrap">
-   <div class="subcategory-title">Bo‘limni tanlang</div>
-   <div class="subcategory-list" id="subcategoryList"></div>
-  </div>
+ <h3 class="section-title">Kategoriyalar</h3>
+ <div class="category-list" id="categoryList"></div>
 
-  <h3 class="section-title" id="productsHeading">Mahsulotlar</h3>
-  <div class="products" id="productList">
-   <div class="empty">Mahsulotlar yuklanmoqda...</div>
-  </div>
- </section>
+ <div class="subcategory-wrap" id="subcategoryWrap">
+  <div class="subcategory-title">Bo‘limni tanlang</div>
+  <div class="subcategory-list" id="subcategoryList"></div>
+ </div>
 
- <section class="page" id="categoriesPage">
-  <h3 class="section-title">Barcha kategoriyalar</h3>
-  <div class="category-list" id="categoryListPage"></div>
- </section>
+ <h3 class="section-title" id="productsHeading">Mahsulotlar</h3>
+ <div class="products" id="productList">
+  <div class="empty">Mahsulotlar yuklanmoqda...</div>
+ </div>
+</section>
 
- <section class="page" id="cart">
-  <h3 class="section-title">Savatcham</h3>
-  <div id="cartItems"></div>
-  <div class="total-box">
-   <span>Mahsulotlar jami</span>
-   <span id="cartTotal">0 so‘m</span>
-  </div>
-  <button class="primary" onclick="openCheckout()">Buyurtmani rasmiylashtirish</button>
- </section>
+<section class="page" id="categoriesPage">
+ <h3 class="section-title">Barcha kategoriyalar</h3>
+ <div class="category-list" id="categoryListPage"></div>
+</section>
 
- <section class="page" id="favorites">
-  <h3 class="section-title">Sevimli mahsulotlar</h3>
-  <div id="favoriteList" class="products"></div>
- </section>
+<section class="page" id="cart">
+ <h3 class="section-title">Savatcham</h3>
+ <div id="cartItems"></div>
+ <div class="total-box">
+  <span>Mahsulotlar jami</span>
+  <span id="cartTotal">0 so‘m</span>
+ </div>
+ <button class="primary" onclick="openCheckout()">Buyurtmani rasmiylashtirish</button>
+</section>
 
- <section class="page" id="delivery">
-  <h3 class="section-title">Yetkazib berish</h3>
-  <div class="hero">
-   <h2>TRUZDE MARKET</h2>
-   <p>Samarqand viloyati, Kattaqo‘rg‘on tumani, Shox ko‘chasi</p>
-  </div>
-  <p style="font-size:14px;line-height:1.7">Buyurtmani uyingizga yetkazib berish yoki do‘kondan o‘zingiz olib ketish imkoniyati mavjud.</p>
-  <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=OK+MARKET+Shox+ko%27chasi+Kattaqo%27rg%27on+Samarqand+Uzbekistan">📍 Google Maps’da ochish</a>
- </section>
+<section class="page" id="favorites">
+ <h3 class="section-title">❤️ Sevimli mahsulotlar</h3>
+ <div id="favoriteList" class="products"></div>
+</section>
+
+<section class="page" id="delivery">
+ <h3 class="section-title">Yetkazib berish</h3>
+ <div class="hero">
+  <h2>TRUZDE MARKET</h2>
+  <p>Samarqand viloyati, Kattaqo‘rg‘on tumani, Shox ko‘chasi</p>
+ </div>
+ <p style="font-size:14px;line-height:1.7">Buyurtmani uyingizga yetkazib berish yoki do‘kondan o‘zingiz olib ketish imkoniyati mavjud.</p>
+ <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=OK+MARKET+Shox+ko%27chasi+Kattaqo%27rg%27on+Samarqand+Uzbekistan">📍 Google Maps’da ochish</a>
+</section>
+
 </main>
 
 <nav class="bottom-nav">
@@ -171,10 +180,12 @@ main{max-width:1100px;margin:auto;padding:17px 15px}
     <label>Ism-familiyangiz *</label>
     <input id="customerName" required placeholder="Ism-familiyangiz">
    </div>
+
    <div class="field">
     <label>Telefon raqamingiz *</label>
     <input id="customerPhone" required type="tel" placeholder="90 123 45 67">
    </div>
+
    <div class="field">
     <label>Buyurtmani olish usuli *</label>
     <div class="delivery-options">
@@ -182,21 +193,34 @@ main{max-width:1100px;margin:auto;padding:17px 15px}
      <button type="button" class="delivery-option" id="pickupBtn" onclick="setDelivery('pickup')">🛍️ O‘zim olib ketaman</button>
     </div>
    </div>
+
    <div class="field" id="addressField">
     <label>Yetkazib berish manzili *</label>
     <input id="customerAddress" placeholder="Uy manzilingiz, ko‘cha, mo‘ljal">
     <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps">📍 Google Maps’ni ochish</a>
    </div>
+
+   <div class="field">
+    <label>To‘lov usuli *</label>
+    <div class="payment-list">
+     <button type="button" class="payment-option active" id="cashBtn" onclick="setPayment('cash')">💵 Naqd pul — mavjud</button>
+     <button type="button" class="payment-option" disabled>💳 Payme — tez orada</button>
+     <button type="button" class="payment-option" disabled>💳 Click — tez orada</button>
+    </div>
+   </div>
+
    <div class="field">
     <label>Izoh (ixtiyoriy)</label>
     <textarea id="customerNotes" placeholder="Qo‘shimcha ma’lumot"></textarea>
    </div>
+
    <div class="total-box">
     <span>Mahsulotlar jami</span>
     <span id="checkoutTotal">0 so‘m</span>
    </div>
+
    <button class="primary" id="submitOrder" type="submit">Buyurtmani yuborish</button>
-   <p class="notice">Buyurtma yuborilgach, operator siz bilan bog‘lanishi mumkin.</p>
+   <p class="notice">Hozircha to‘lov buyurtma yetkazilganda yoki do‘kondan olib ketilganda naqd pulda amalga oshiriladi.</p>
   </form>
  </div>
 </div>
@@ -211,11 +235,14 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let categories=[];
 let subcategories=[];
 let products=[];
-let cart=[];
-let favorites=[];
+
+let cart=JSON.parse(localStorage.getItem("truzde_cart")||"[]");
+let favorites=JSON.parse(localStorage.getItem("truzde_favorites")||"[]");
+
 let activeCategory="all";
 let activeSubcategory="all";
 let deliveryMethod="delivery";
+let paymentMethod="cash";
 
 const $=id=>document.getElementById(id);
 
@@ -236,11 +263,21 @@ function toast(message){
  window.toastTimer=setTimeout(()=>$("toast").style.display="none",3500);
 }
 
+function saveCart(){
+ localStorage.setItem("truzde_cart",JSON.stringify(cart));
+}
+
+function saveFavorites(){
+ localStorage.setItem("truzde_favorites",JSON.stringify(favorites));
+}
+
 function showPage(id,button){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  $(id).classList.add("active");
+
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.remove("active"));
  if(button)button.classList.add("active");
+
  if(id==="cart")renderCart();
  if(id==="favorites")renderFavorites();
  if(id==="categoriesPage")renderCategoryPage();
@@ -254,14 +291,16 @@ async function loadStore(){
  ]);
 
  if(catResult.error){
-  toast("Kategoriyalarni yuklashda xato: "+catResult.error.message);
+  toast("Kategoriyalar xatosi: "+catResult.error.message);
   return;
  }
+
  if(subResult.error){
-  toast("Ikkinchi kategoriyalarni yuklashda xato: "+subResult.error.message);
+  toast("Ikkinchi kategoriyalar xatosi: "+subResult.error.message);
  }
+
  if(productResult.error){
-  toast("Mahsulotlarni yuklashda xato: "+productResult.error.message);
+  toast("Mahsulotlar xatosi: "+productResult.error.message);
  }
 
  categories=catResult.data||[];
@@ -270,6 +309,7 @@ async function loadStore(){
 
  renderCategories();
  renderProducts();
+ updateCartCount();
 }
 
 function renderCategories(){
@@ -314,6 +354,7 @@ function renderSubcategories(){
  }
 
  wrap.classList.add("show");
+
  list.innerHTML=
   `<button class="sub-btn ${activeSubcategory==="all"?"active":""}" onclick="selectSubcategory('all')">Barchasi</button>`+
   available.map(s=>`
@@ -339,13 +380,19 @@ function renderProducts(){
 
  const category=categories.find(c=>c.id===activeCategory);
  const sub=subcategories.find(s=>s.id===activeSubcategory);
+
  $("productsHeading").textContent=sub?sub.name:(category?category.name:"Mahsulotlar");
 
  $("productList").innerHTML=list.map(p=>`
   <article class="product">
+   <button class="heart-btn ${favorites.includes(p.id)?"active":""}" onclick="toggleFavorite('${p.id}')" aria-label="Sevimlilarga qo‘shish">
+    ${favorites.includes(p.id)?"♥":"♡"}
+   </button>
+
    <img src="${safe(p.image_url||"https://placehold.co/400x400/f0eafa/6036c9?text=TRUZDE+MARKET")}"
     alt="${safe(p.name)}"
     onerror="this.src='https://placehold.co/400x400/f0eafa/6036c9?text=TRUZDE+MARKET'">
+
    <div class="product-name">${safe(p.name)}</div>
    <div class="price">${money(p.price)}</div>
    <div class="unit">/ ${safe(p.unit||"dona")}</div>
@@ -354,12 +401,53 @@ function renderProducts(){
  `).join("")||'<div class="empty" style="grid-column:1/-1">Bu bo‘limda hozircha mahsulot yo‘q</div>';
 }
 
+function toggleFavorite(id){
+ if(favorites.includes(id)){
+  favorites=favorites.filter(x=>x!==id);
+  toast("Sevimlilardan olib tashlandi");
+ }else{
+  favorites.push(id);
+  toast("Sevimlilarga qo‘shildi ❤️");
+ }
+
+ saveFavorites();
+ renderProducts();
+
+ if($("favorites").classList.contains("active")){
+  renderFavorites();
+ }
+}
+
+function renderFavorites(){
+ const favoriteProducts=favorites
+  .map(id=>products.find(p=>p.id===id))
+  .filter(Boolean);
+
+ $("favoriteList").innerHTML=favoriteProducts.map(p=>`
+  <article class="product">
+   <button class="heart-btn active" onclick="toggleFavorite('${p.id}')">♥</button>
+   <img src="${safe(p.image_url||"https://placehold.co/400x400")}" alt="${safe(p.name)}">
+   <div class="product-name">${safe(p.name)}</div>
+   <div class="price">${money(p.price)}</div>
+   <div class="unit">/ ${safe(p.unit||"dona")}</div>
+   <button class="add-btn" onclick="addToCart('${p.id}')">＋ Savatga qo‘shish</button>
+  </article>
+ `).join("")||'<div class="empty" style="grid-column:1/-1">Sevimli mahsulotlar hozircha yo‘q</div>';
+}
+
 function addToCart(id){
  const p=products.find(x=>x.id===id);
  if(!p)return;
+
  const existing=cart.find(x=>x.id===id);
- if(existing)existing.quantity++;
- else cart.push({...p,quantity:1});
+
+ if(existing){
+  existing.quantity++;
+ }else{
+  cart.push({...p,quantity:1});
+ }
+
+ saveCart();
  updateCartCount();
  toast("Mahsulot savatga qo‘shildi");
 }
@@ -390,6 +478,7 @@ function renderCart(){
    </div>
   `).join("");
  }
+
  $("cartTotal").textContent=money(cartSum());
  updateCartCount();
 }
@@ -397,8 +486,14 @@ function renderCart(){
 function changeQty(id,change){
  const item=cart.find(p=>p.id===id);
  if(!item)return;
+
  item.quantity+=change;
- if(item.quantity<=0)cart=cart.filter(p=>p.id!==id);
+
+ if(item.quantity<=0){
+  cart=cart.filter(p=>p.id!==id);
+ }
+
+ saveCart();
  renderCart();
 }
 
@@ -407,6 +502,7 @@ function openCheckout(){
   toast("Avval savatga mahsulot qo‘shing");
   return;
  }
+
  $("checkoutTotal").textContent=money(cartSum());
  $("checkoutModal").classList.add("show");
 }
@@ -417,10 +513,17 @@ function closeCheckout(){
 
 function setDelivery(method){
  deliveryMethod=method;
+
  $("courierBtn").classList.toggle("active",method==="delivery");
  $("pickupBtn").classList.toggle("active",method==="pickup");
+
  $("addressField").style.display=method==="delivery"?"block":"none";
  $("customerAddress").required=method==="delivery";
+}
+
+function setPayment(method){
+ paymentMethod=method;
+ $("cashBtn").classList.toggle("active",method==="cash");
 }
 
 $("checkoutForm").addEventListener("submit",async e=>{
@@ -453,17 +556,27 @@ $("checkoutForm").addEventListener("submit",async e=>{
  try{
   const total=cartSum();
 
+  const finalNotes=[
+   notes,
+   "To‘lov usuli: Naqd pul"
+  ].filter(Boolean).join(" | ");
+
   const {data:orderId,error:orderError}=await db.rpc("create_customer_order",{
    p_customer_name:name,
    p_customer_phone:phone,
    p_delivery_method:deliveryMethod,
    p_delivery_address:deliveryMethod==="delivery"?address:null,
-   p_notes:notes||null,
+   p_notes:finalNotes||null,
    p_total_amount:total
   });
 
-  if(orderError)throw new Error("Buyurtma saqlanmadi: "+orderError.message);
-  if(!orderId)throw new Error("Buyurtma ID olinmadi.");
+  if(orderError){
+   throw new Error("Buyurtma saqlanmadi: "+orderError.message);
+  }
+
+  if(!orderId){
+   throw new Error("Buyurtma ID olinmadi");
+  }
 
   const orderItems=cart.map(p=>({
    order_id:orderId,
@@ -477,8 +590,8 @@ $("checkoutForm").addEventListener("submit",async e=>{
   const {error:itemError}=await db.from("order_items").insert(orderItems);
 
   if(itemError){
-   console.error("Mahsulotlar saqlanmadi:",itemError);
-   throw new Error("Buyurtma yaratildi, ammo mahsulotlar saqlanmadi: "+itemError.message);
+   console.error(itemError);
+   throw new Error("Mahsulotlar saqlanmadi: "+itemError.message);
   }
 
   const {data:telegramData,error:telegramError}=await db.functions.invoke(
@@ -486,22 +599,22 @@ $("checkoutForm").addEventListener("submit",async e=>{
    {body:{order_id:orderId}}
   );
 
-  if(telegramError){
-   console.error("Telegram xatosi:",telegramError);
-   toast("Buyurtma saqlandi. Telegram xabarida xato yuz berdi.");
-  }else if(telegramData?.error){
-   console.error("Telegram javobi:",telegramData);
-   toast("Buyurtma saqlandi. Telegram: "+telegramData.error);
-  }else{
-   toast("Buyurtmangiz qabul qilindi! Rahmat");
-  }
-
   cart=[];
+  saveCart();
   updateCartCount();
+
   $("checkoutForm").reset();
   setDelivery("delivery");
+  setPayment("cash");
   closeCheckout();
   showPage("home");
+
+  if(telegramError||telegramData?.error){
+   console.error("Telegram xatosi:",telegramError||telegramData);
+   toast("Buyurtma saqlandi, ammo Telegram xabarini tekshirish kerak.");
+  }else{
+   toast("Buyurtmangiz qabul qilindi! Rahmat ❤️");
+  }
 
  }catch(error){
   console.error(error);
@@ -512,26 +625,8 @@ $("checkoutForm").addEventListener("submit",async e=>{
  }
 });
 
-function renderFavorites(){
- $("favoriteList").innerHTML=favorites.map(id=>{
-  const p=products.find(x=>x.id===id);
-  if(!p)return "";
-  return `<article class="product">
-   <img src="${safe(p.image_url||"https://placehold.co/400x400")}" alt="">
-   <div class="product-name">${safe(p.name)}</div>
-   <div class="price">${money(p.price)}</div>
-   <button class="add-btn" onclick="addToCart('${p.id}')">＋ Savatga qo‘shish</button>
-   <button class="add-btn" onclick="removeFavorite('${p.id}')">Sevimlidan olish</button>
-  </article>`;
- }).join("")||'<div class="empty" style="grid-column:1/-1">Sevimli mahsulotlar hozircha yo‘q</div>';
-}
-
-function removeFavorite(id){
- favorites=favorites.filter(x=>x!==id);
- renderFavorites();
-}
-
 loadStore();
 </script>
+
 </body>
 </html>
