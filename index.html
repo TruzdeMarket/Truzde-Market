@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3a1478">
 <title>TRUZDE MARKET</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -120,6 +122,19 @@ button{cursor:pointer}
 .badge.on{display:grid}
 
 @media(min-width:701px){.bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:640px;border:1px solid var(--line);border-radius:22px 22px 0 0}}
+/* profile */
+.prof{display:flex;gap:14px;align-items:center}
+.av{width:64px;height:64px;border-radius:50%;background:var(--pl);color:var(--p);display:grid;place-items:center;font-size:26px;font-weight:800;overflow:hidden;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+.pick{display:flex;align-items:center;gap:12px;margin-bottom:16px;font-weight:700;font-size:13px;cursor:pointer}
+.actions2{display:flex;gap:10px;margin-bottom:14px}
+.ghost{flex:1;border:1.5px solid #ddd0f2;background:#fff;color:var(--p);padding:12px;border-radius:14px;font-weight:700}
+.sec-title{font-size:18px;font-weight:800;margin:18px 2px 10px}
+.order{background:#fff;border-radius:18px;padding:14px;margin-bottom:10px;font-size:13px;line-height:1.6}
+.oh{display:flex;justify-content:space-between;align-items:center}
+.st{background:var(--pl);color:var(--p);border-radius:20px;padding:4px 10px;font-size:11px;font-weight:700}
+.order small{color:#8b7fa0}
+.order .ghost{margin-top:8px;width:100%;padding:9px}
 /* modal */
 .modal-bg{position:fixed;inset:0;background:#170b2aa8;z-index:40;display:none;align-items:flex-end;justify-content:center}
 .modal-bg.show{display:flex}
@@ -223,17 +238,23 @@ button{cursor:pointer}
 </section>
 
 <!-- DELIVERY -->
-<section class="page" id="delivery">
+<section class="page" id="profile">
  <div class="wrap">
-  <div class="plain-top"><h1>Yetkazib berish</h1></div>
+  <div class="plain-top"><h1 id="profTitle">Profil</h1></div>
   <div class="inner">
-   <div class="info-card">
-    <b>TRUZDE MARKET</b><br>Samarqand viloyati, Kattaqo‘rg‘on tumani, Shox ko‘chasi
+   <div id="profView"></div>
+   <form id="profForm" class="info-card" style="display:none">
+    <label class="pick"><span class="av" id="avPrev">📷</span><span>Rasm (ixtiyoriy)</span><input type="file" id="avFile" accept="image/*" hidden></label>
+    <div class="field"><label>Ism *</label><input id="pFirst" required placeholder="Otabek"></div>
+    <div class="field"><label>Familiya *</label><input id="pLast" required placeholder="Qamarov"></div>
+    <div class="field"><label>Telefon raqam *</label><input id="pPhone" type="tel" required placeholder="90 520 30 03"></div>
+    <div class="field"><label>Uy manzili (ixtiyoriy)</label><input id="pAddress" placeholder="Xaritadan tanlang yoki yozing"><button type="button" class="ghost" style="width:100%;margin-top:8px" onclick="openMap('profile')">🗺️ Xaritadan tanlash</button></div>
+    <button class="primary" type="submit" style="margin-top:0">Saqlash</button>
+   </form>
+   <div id="ordersBox"></div>
+   <div class="info-card" style="margin-top:16px"><b>TRUZDE MARKET</b><br>Samarqand viloyati, Kattaqo‘rg‘on tumani, Shox ko‘chasi
     <br><a class="map-link" target="_blank" href="https://www.google.com/maps/search/?api=1&query=OK+MARKET+Shox+ko%27chasi+Kattaqo%27rg%27on+Samarqand+Uzbekistan">📍 Google Maps’da ochish</a>
-   </div>
-   <div class="info-card">Buyurtmani uyingizga yetkazib berish yoki do‘kondan o‘zingiz olib ketishingiz mumkin.
-    <p class="notice">Aloqa: <a href="tel:+998941833003">+998 94 183 30 03</a> · <a href="tel:+998979127778">+998 97 912 77 78</a></p>
-   </div>
+    <p class="notice">Aloqa: <a href="tel:+998941833003">+998 94 183 30 03</a> · <a href="tel:+998979127778">+998 97 912 77 78</a></p></div>
   </div>
  </div>
 </section>
@@ -247,8 +268,8 @@ button{cursor:pointer}
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></svg>Savat<span class="badge" id="cartCount">0</span></button>
  <button class="nav-item" data-p="favorites" onclick="showPage('favorites')">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.400-9-9.200C1.800 7.600 3.800 4.500 7 4.500c2 0 3.400 1 5 3 1.600-2 3-3 5-3 3.200 0 5.200 3.100 4 6.300C19 15.600 12 20 12 20z"/></svg>Sevimli</button>
- <button class="nav-item" data-p="delivery" onclick="showPage('delivery')">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.500"/></svg>Yetkazish</button>
+ <button class="nav-item" data-p="profile" onclick="showPage('profile')">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</button>
 </nav>
 
 <div class="modal-bg" id="checkoutModal">
@@ -267,7 +288,7 @@ button{cursor:pointer}
    <div class="field" id="addressField">
     <label>Yetkazib berish manzili *</label>
     <input id="customerAddress" placeholder="Uy manzilingiz, ko‘cha, mo‘ljal">
-    <a class="map-link" target="_blank" href="https://www.google.com/maps">📍 Google Maps’ni ochish</a>
+    <button type="button" class="ghost" style="width:100%;margin-top:8px" onclick="openMap('checkout')">🗺️ Xaritadan tanlash</button>
    </div>
    <div class="field"><label>Izoh</label><textarea id="customerNotes" placeholder="Qo‘shimcha ma’lumot"></textarea></div>
    <div class="field">
@@ -296,6 +317,13 @@ button{cursor:pointer}
  </div>
 </div>
 
+<div class="modal-bg" id="mapModal" style="z-index:50"><div class="modal">
+ <div class="modal-head"><h2>Manzilni xaritadan tanlang</h2><button class="close" onclick="closeMap()">×</button></div>
+ <div id="map" style="height:340px;border-radius:16px"></div>
+ <p class="notice" id="mapAddr">Xaritada joyni bosing</p>
+ <div class="actions2" style="margin:12px 0 0"><button class="ghost" onclick="locateMe()">📍 Mening joylashuvim</button><button class="primary" style="margin:0;flex:1" onclick="confirmMap()">Tanlash</button></div>
+</div></div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -307,6 +335,7 @@ let categories=[],subcategories=[],products=[],cart=[];
 let favorites=JSON.parse(localStorage.getItem("truzde_favorites")||"[]");
 let activeCategory="all",activeSubcategory="all",deliveryMethod="delivery",paymentMethod="cash";
 const DELIVERY_FEE=10000;
+const PH="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23f1e9ff'/%3E%3Ctext x='20' y='23' font-size='6' text-anchor='middle' fill='%236a2fd0' font-family='Arial' font-weight='700'%3ETRUZDE%3C/text%3E%3C/svg%3E";
 const $=id=>document.getElementById(id);
 
 function money(n){return Math.round(Number(n||0)).toLocaleString("uz-UZ")+" so‘m"}
@@ -336,6 +365,7 @@ function showPage(id){
  if(id==="cart")renderCart();
  if(id==="favorites")renderFavorites();
  if(id==="categoriesPage"){catOpen=null;renderCatalog()}
+ if(id==="profile"){editing=false;renderProfile();refreshStatuses()}
  window.scrollTo(0,0);
 }
 
@@ -418,7 +448,7 @@ function selectSubcategory(id){activeSubcategory=id;renderSubcategories();render
 function productCard(p){
  return `<article class="product">
   <div class="pimg">
-   <img src="${safe(p.image_url||"https://placehold.co/400x400/f0eafa/6036c9?text=TRUZDE+MARKET")}" alt="${safe(p.name)}" loading="lazy" onerror="this.src='https://placehold.co/400x400'">
+   <img src="${safe(p.image_url||PH)}" alt="${safe(p.name)}" loading="lazy" onerror="this.onerror=null;this.src=PH">
    <button class="heart" onclick="toggleFavorite('${p.id}')">${favorites.includes(p.id)?"♥":"♡"}</button>
   </div>
   <div class="pbody">
@@ -500,6 +530,11 @@ function renderFavorites(){
 
 function openCheckout(){
  if(!cart.length){toast("Avval savatga mahsulot qo‘shing");return}
+ if(profile){
+  if(!$("customerName").value)$("customerName").value=fullName(profile);
+  if(!$("customerPhone").value)$("customerPhone").value=profile.phone||"";
+  if(!$("customerAddress").value){$("customerAddress").value=profile.address||"";checkoutLoc={lat:profile.lat||null,lng:profile.lng||null,address:profile.address||""}}
+ }
  updateCheckoutSummary();$("checkoutModal").classList.add("show");
 }
 function closeCheckout(){$("checkoutModal").classList.remove("show")}
@@ -534,7 +569,8 @@ $("checkoutForm").addEventListener("submit",async e=>{
   const subtotal=Math.round(cartSum()),total=subtotal+deliveryCost();
   const paymentNote=paymentMethod==="card"?"Karta orqali (to‘lov operator tomonidan tekshiriladi)":"Naqd pul";
   const deliveryNote=deliveryMethod==="delivery"?"Yetkazib berish xizmati: 10 000 so‘m":"O‘zi olib ketish: 0 so‘m";
-  const finalNotes=[notes,paymentNote,deliveryNote].filter(Boolean).join(" | ");
+  const locNote=deliveryMethod==="delivery"&&checkoutLoc.lat?"Joylashuv: https://www.google.com/maps?q="+checkoutLoc.lat+","+checkoutLoc.lng:"";
+  const finalNotes=[notes,paymentNote,deliveryNote,locNote].filter(Boolean).join(" | ");
   const {data:orderId,error:orderError}=await db.rpc("create_customer_order",{
    p_customer_name:name,p_customer_phone:phone,p_delivery_method:deliveryMethod,
    p_delivery_address:deliveryMethod==="delivery"?address:null,
@@ -551,6 +587,14 @@ $("checkoutForm").addEventListener("submit",async e=>{
   const {data:tg,error:tgError}=await db.functions.invoke("telegram-order-notify",{body:{order_id:orderId}});
   if(tgError||tg?.error){console.error(tgError||tg);toast("Buyurtma saqlandi, lekin Telegram xabarida xato bor")}
   else toast("Buyurtmangiz qabul qilindi!");
+  const addr=deliveryMethod==="delivery"?address:"";
+  if(!profile){
+   const [f,...r]=name.split(/\s+/);
+   profile={first:f,last:r.join(" "),phone,address:addr,lat:checkoutLoc.lat,lng:checkoutLoc.lng,photo:""};
+  }else if(!profile.address&&addr){profile.address=addr;profile.lat=checkoutLoc.lat;profile.lng=checkoutLoc.lng}
+  localStorage.setItem("truzde_profile",JSON.stringify(profile));
+  myOrders.unshift({id:orderId,date:Date.now(),items:cart.map(p=>({id:p.id,name:p.name,qty:p.quantity,unit:p.unit,price:p.price})),total,status:"pending"});
+  localStorage.setItem("truzde_orders",JSON.stringify(myOrders.slice(0,50)));
   cart=[];updateCartCount();
   $("checkoutForm").reset();setDelivery("delivery");setPayment("cash");
   closeCheckout();showPage("home");
@@ -560,6 +604,127 @@ $("checkoutForm").addEventListener("submit",async e=>{
   button.disabled=false;button.textContent="Buyurtmani yuborish";
  }
 });
+
+/* PROFIL / BUYURTMALARIM / XARITA (ma’lumotlar shu qurilmada saqlanadi) */
+let profile=JSON.parse(localStorage.getItem("truzde_profile")||"null");
+let myOrders=JSON.parse(localStorage.getItem("truzde_orders")||"[]");
+let draftPhoto="",draftLoc={lat:null,lng:null,address:""},checkoutLoc={lat:null,lng:null,address:""},editing=false;
+let map,marker,picked=null,mapTarget="profile";
+const fullName=p=>((p.first||"")+" "+(p.last||"")).trim();
+const avatarHtml=p=>p.photo?`<img src="${p.photo}" alt="">`:safe((p.first||"?").charAt(0).toUpperCase());
+const ST={pending:"Yangi",confirmed:"Tasdiqlangan",preparing:"Tayyorlanmoqda",delivering:"Yetkazilmoqda",completed:"Yakunlangan",cancelled:"Bekor qilingan"};
+
+function renderProfile(){
+ const has=!!profile,show=has&&!editing;
+ $("profView").style.display=show?"block":"none";
+ $("profForm").style.display=show?"none":"block";
+ $("profTitle").textContent=has?"Profil":"Ro‘yxatdan o‘tish";
+ if(show){
+  $("profView").innerHTML=`<div class="info-card prof"><div class="av">${avatarHtml(profile)}</div><div><b>${safe(fullName(profile))}</b><br>📞 ${safe(profile.phone)}<br>📍 ${safe(profile.address||"Manzil kiritilmagan")}</div></div>
+  <div class="actions2"><button class="ghost" onclick="editProfile()">Tahrirlash</button><button class="ghost" onclick="logoutProfile()">Chiqish</button></div>`;
+ }else{
+  const p=profile||{};
+  $("pFirst").value=p.first||"";$("pLast").value=p.last||"";$("pPhone").value=p.phone||"";$("pAddress").value=p.address||"";
+  draftPhoto=p.photo||"";draftLoc={lat:p.lat||null,lng:p.lng||null,address:p.address||""};
+  $("avPrev").innerHTML=draftPhoto?`<img src="${draftPhoto}" alt="">`:"📷";
+ }
+ renderOrders();
+}
+function editProfile(){editing=true;renderProfile()}
+function logoutProfile(){
+ if(!confirm("Profildan chiqasizmi? Saqlangan ism, telefon va manzil o‘chadi."))return;
+ profile=null;localStorage.removeItem("truzde_profile");editing=false;renderProfile();
+}
+$("avFile").addEventListener("change",e=>{
+ const f=e.target.files[0];if(!f)return;
+ const img=new Image();
+ img.onload=()=>{
+  const c=document.createElement("canvas");c.width=c.height=160;
+  const m=Math.min(img.width,img.height);
+  c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,160,160);
+  draftPhoto=c.toDataURL("image/jpeg",.8);
+  $("avPrev").innerHTML=`<img src="${draftPhoto}" alt="">`;
+ };
+ img.src=URL.createObjectURL(f);
+});
+$("pAddress").addEventListener("input",()=>{draftLoc.lat=null;draftLoc.lng=null});
+$("customerAddress").addEventListener("input",()=>{checkoutLoc.lat=null;checkoutLoc.lng=null});
+$("profForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ profile={first:$("pFirst").value.trim(),last:$("pLast").value.trim(),phone:$("pPhone").value.trim(),
+  address:$("pAddress").value.trim(),lat:draftLoc.lat,lng:draftLoc.lng,photo:draftPhoto};
+ localStorage.setItem("truzde_profile",JSON.stringify(profile));
+ editing=false;renderProfile();toast("Profil saqlandi");
+});
+
+function renderOrders(){
+ const box=$("ordersBox");
+ if(!profile&&!myOrders.length){box.innerHTML="";return}
+ box.innerHTML='<div class="sec-title">Buyurtmalarim</div>'+(myOrders.map((o,i)=>`
+  <div class="order">
+   <div class="oh"><b>${new Date(o.date).toLocaleDateString("uz-UZ")} · ${money(o.total)}</b><span class="st">${safe(ST[o.status]||o.status)}</span></div>
+   <small>${o.items.map(x=>safe(x.name)+" × "+x.qty).join(", ")}</small>
+   <button class="ghost" onclick="reorder(${i})">Qayta buyurtma</button>
+  </div>`).join("")||'<div class="empty">Hozircha buyurtmalar yo‘q</div>');
+}
+function reorder(i){
+ const o=myOrders[i];if(!o)return;
+ o.items.forEach(it=>{
+  const p=products.find(x=>x.id===it.id);if(!p)return;
+  const e=cart.find(x=>x.id===p.id);
+  if(e)e.quantity+=Number(it.qty);else cart.push({...p,quantity:Number(it.qty)});
+ });
+ updateCartCount();toast("Savatga qo‘shildi");showPage("cart");
+}
+async function refreshStatuses(){
+ if(!myOrders.length)return;
+ try{
+  const {data}=await db.from("orders").select("id,status").in("id",myOrders.slice(0,30).map(o=>o.id));
+  if(data&&data.length){
+   data.forEach(d=>{const o=myOrders.find(x=>x.id===d.id);if(o)o.status=d.status});
+   localStorage.setItem("truzde_orders",JSON.stringify(myOrders));renderOrders();
+  }
+ }catch(e){}
+}
+
+function openMap(target){
+ mapTarget=target;
+ $("mapModal").classList.add("show");
+ const cur=target==="profile"?draftLoc:checkoutLoc;
+ setTimeout(()=>{
+  if(!map){
+   map=L.map("map").setView([39.8997,66.2618],14);
+   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
+   map.on("click",e=>setPick(e.latlng.lat,e.latlng.lng));
+  }
+  map.invalidateSize();
+  if(cur.lat){map.setView([cur.lat,cur.lng],17);setPick(cur.lat,cur.lng,cur.address)}
+ },80);
+}
+async function setPick(lat,lng,addr){
+ picked={lat,lng,address:addr||""};
+ if(marker)marker.setLatLng([lat,lng]);else marker=L.marker([lat,lng]).addTo(map);
+ $("mapAddr").textContent=addr||"Manzil aniqlanmoqda...";
+ if(addr)return;
+ let name="";
+ try{
+  const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=uz&lat=${lat}&lon=${lng}`);
+  name=(await r.json()).display_name||"";
+ }catch(e){}
+ if(picked&&picked.lat===lat){picked.address=name;$("mapAddr").textContent=name||"Nuqta tanlandi (manzil nomi topilmadi)"}
+}
+function locateMe(){
+ if(!navigator.geolocation){toast("Joylashuv qo‘llab-quvvatlanmaydi");return}
+ navigator.geolocation.getCurrentPosition(p=>{map.setView([p.coords.latitude,p.coords.longitude],17);setPick(p.coords.latitude,p.coords.longitude)},()=>toast("Joylashuvga ruxsat berilmadi"));
+}
+function confirmMap(){
+ if(!picked){toast("Xaritadan joyni tanlang");return}
+ const t=mapTarget==="profile"?draftLoc:checkoutLoc;
+ t.lat=picked.lat;t.lng=picked.lng;t.address=picked.address;
+ if(picked.address)$(mapTarget==="profile"?"pAddress":"customerAddress").value=picked.address;
+ closeMap();
+}
+function closeMap(){$("mapModal").classList.remove("show")}
 
 updateCartCount();
 loadStore();
