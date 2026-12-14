@@ -250,7 +250,7 @@ button{cursor:pointer}
     <div class="field"><label>Ism *</label><input id="pFirst" required placeholder="Ismingiz"></div>
     <div class="field"><label>Familiya *</label><input id="pLast" required placeholder="Familyangiz"></div>
     <div class="field"><label>Telefon raqam *</label><input id="pPhone" type="tel" required placeholder="Telefon Raqamingiz"></div>
-    <div class="field"><label>Uy manzil </label><input id="pAddress" placeholder="Xaritadan tanlang yoki yozing"><button type="button" class="ghost" style="width:100%;margin-top:8px" onclick="openMap('profile')">🗺️ Xaritadan tanlash</button></div>
+    <div class="field"><label>Uy manzili *</label><input id="pAddress" required placeholder="Xaritadan tanlang yoki yozing"><button type="button" class="ghost" style="width:100%;margin-top:8px" onclick="openMap('profile')">🗺️ Xaritadan tanlash</button></div>
     <button class="primary" type="submit" style="margin-top:0">Saqlash</button>
    </form>
    <div id="ordersBox"></div>
@@ -361,6 +361,8 @@ function startGreetingAnimation(){
 }
 
 function showPage(id){
+ // Profil saqlanmaguncha mijoz katalog va savatga o'ta olmaydi.
+ if(!profile && id!=="profile") id="profile";
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  $(id).classList.add("active");
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.p===id));
@@ -574,47 +576,12 @@ $("checkoutForm").addEventListener("submit",async e=>{
  const button=$("submitOrder");
  button.disabled=true;button.textContent="Yuborilmoqda...";
  try{
- const subtotal = Math.round(cartSum());
-const total = subtotal + deliveryCost();
-
-const paymentNote = paymentMethod === "card"
-  ? "Karta orqali "
-  : "Naqd pul";
-
-const deliveryNote = deliveryMethod === "delivery"
-  ? "Yetkazib berish xizmati: 10 000 so‘m"
-  : "O‘zi olib ketish: 0 so‘m";
-
-const locNote = deliveryMethod === "delivery" && checkoutLoc.lat
-  ? "Joylashuv: https://www.google.com/maps?q=" + checkoutLoc.lat + "," + checkoutLoc.lng
-  : "";
-
-const finalNotes = [notes, paymentNote, deliveryNote, locNote]
-  .filter(Boolean)
-  .join(" | ");
-
-const { data: orderId, error: orderError } = await db.rpc(
-  "create_customer_order_with_items",
-  {
-    p_customer_name: name,
-    p_customer_phone: phone,
-    p_delivery_method: deliveryMethod,
-    p_delivery_address: deliveryMethod === "delivery" ? address : null,
-    p_notes: finalNotes || null,
-    p_items: cart.map(p => ({
-      product_id: p.id,
-      quantity: p.quantity
-    }))
-  }
-);
-
-if (orderError) throw new Error(orderError.message);
-if (!orderId) throw new Error("Buyurtma ID olinmadi");
-
-const { data: tg, error: tgError } =
-  await db.functions.invoke("telegram-order-notify", {
-    body: { order_id: orderId }
-  });
+  const subtotal=Math.round(cartSum()),total=subtotal+deliveryCost();
+  const paymentNote=paymentMethod==="card"?"Karta orqali (to‘lov operator tomonidan tekshiriladi)":"Naqd pul";
+  const deliveryNote=deliveryMethod==="delivery"?"Yetkazib berish xizmati: 10 000 so‘m":"O‘zi olib ketish: 0 so‘m";
+  const locNote=deliveryMethod==="delivery"&&checkoutLoc.lat?"Joylashuv: https://www.google.com/maps?q="+checkoutLoc.lat+","+checkoutLoc.lng:"";
+  const finalNotes=[notes,paymentNote,deliveryNote,locNote].filter(Boolean).join(" | ");
+  const {data:orderId,error:orderError}=await db.rpc("create_customer_order",{
    p_customer_name:name,p_customer_phone:phone,p_delivery_method:deliveryMethod,
    p_delivery_address:deliveryMethod==="delivery"?address:null,
    p_notes:finalNotes||null,p_total_amount:total
@@ -694,10 +661,16 @@ $("pAddress").addEventListener("input",()=>{draftLoc.lat=null;draftLoc.lng=null}
 $("customerAddress").addEventListener("input",()=>{checkoutLoc.lat=null;checkoutLoc.lng=null});
 $("profForm").addEventListener("submit",e=>{
  e.preventDefault();
- profile={first:$("pFirst").value.trim(),last:$("pLast").value.trim(),phone:$("pPhone").value.trim(),
-  address:$("pAddress").value.trim(),lat:draftLoc.lat,lng:draftLoc.lng,photo:draftPhoto};
+ const isFirstRegistration=!profile;
+ const first=$("pFirst").value.trim();
+ const last=$("pLast").value.trim();
+ const phone=$("pPhone").value.trim();
+ const address=$("pAddress").value.trim();
+ if(!first||!last||!phone||!address){toast("Ism, familiya, telefon va uy manzilini to‘ldiring");return}
+ profile={first,last,phone,address,lat:draftLoc.lat,lng:draftLoc.lng,photo:draftPhoto};
  localStorage.setItem("truzde_profile",JSON.stringify(profile));
  editing=false;renderProfile();toast("Profil saqlandi");
+ if(isFirstRegistration) showPage("home");
 });
 
 function renderOrders(){
@@ -770,6 +743,11 @@ function confirmMap(){
 function closeMap(){$("mapModal").classList.remove("show")}
 
 updateCartCount();
+if(profile){
+ showPage("home");
+}else{
+ showPage("profile");
+}
 loadStore();
 </script>
 </body>
