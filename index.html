@@ -574,12 +574,47 @@ $("checkoutForm").addEventListener("submit",async e=>{
  const button=$("submitOrder");
  button.disabled=true;button.textContent="Yuborilmoqda...";
  try{
-  const subtotal=Math.round(cartSum()),total=subtotal+deliveryCost();
-  const paymentNote=paymentMethod==="card"?"Karta orqali (to‘lov operator tomonidan tekshiriladi)":"Naqd pul";
-  const deliveryNote=deliveryMethod==="delivery"?"Yetkazib berish xizmati: 10 000 so‘m":"O‘zi olib ketish: 0 so‘m";
-  const locNote=deliveryMethod==="delivery"&&checkoutLoc.lat?"Joylashuv: https://www.google.com/maps?q="+checkoutLoc.lat+","+checkoutLoc.lng:"";
-  const finalNotes=[notes,paymentNote,deliveryNote,locNote].filter(Boolean).join(" | ");
-  const {data:orderId,error:orderError}=await db.rpc("create_customer_order",{
+ const subtotal = Math.round(cartSum());
+const total = subtotal + deliveryCost();
+
+const paymentNote = paymentMethod === "card"
+  ? "Karta orqali "
+  : "Naqd pul";
+
+const deliveryNote = deliveryMethod === "delivery"
+  ? "Yetkazib berish xizmati: 10 000 so‘m"
+  : "O‘zi olib ketish: 0 so‘m";
+
+const locNote = deliveryMethod === "delivery" && checkoutLoc.lat
+  ? "Joylashuv: https://www.google.com/maps?q=" + checkoutLoc.lat + "," + checkoutLoc.lng
+  : "";
+
+const finalNotes = [notes, paymentNote, deliveryNote, locNote]
+  .filter(Boolean)
+  .join(" | ");
+
+const { data: orderId, error: orderError } = await db.rpc(
+  "create_customer_order_with_items",
+  {
+    p_customer_name: name,
+    p_customer_phone: phone,
+    p_delivery_method: deliveryMethod,
+    p_delivery_address: deliveryMethod === "delivery" ? address : null,
+    p_notes: finalNotes || null,
+    p_items: cart.map(p => ({
+      product_id: p.id,
+      quantity: p.quantity
+    }))
+  }
+);
+
+if (orderError) throw new Error(orderError.message);
+if (!orderId) throw new Error("Buyurtma ID olinmadi");
+
+const { data: tg, error: tgError } =
+  await db.functions.invoke("telegram-order-notify", {
+    body: { order_id: orderId }
+  });
    p_customer_name:name,p_customer_phone:phone,p_delivery_method:deliveryMethod,
    p_delivery_address:deliveryMethod==="delivery"?address:null,
    p_notes:finalNotes||null,p_total_amount:total
