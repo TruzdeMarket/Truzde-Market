@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -55,10 +54,15 @@ td img{width:45px;height:45px;object-fit:cover;border-radius:8px}
 td .btn{padding:7px 10px;font-size:11px}
 .page{display:none}
 .page.active{display:block}
-.status{font-size:11px;padding:6px 8px;border-radius:20px;background:#f0eaff;color:#6036c9}
+.status{font-size:11px;padding:6px 8px;border-radius:20px;background:#f0eaff;color:#6036c9;white-space:nowrap}
+.status.out{background:#fff0f0;color:#d33}
+.status.low{background:#fff6e0;color:#b36b00}
 #message{position:fixed;bottom:20px;right:20px;background:#21163a;color:white;padding:14px 20px;border-radius:10px;display:none;z-index:99;max-width:90%}
 .empty{text-align:center;color:#888;padding:30px}
 .help{font-size:12px;color:#888;line-height:1.6;margin:-7px 0 14px}
+.searchbar{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.searchbar input,.searchbar select{margin:0 0 8px}
+.count-info{font-size:12px;color:#888;margin-bottom:12px}
 @media(max-width:750px){
  .sidebar{width:65px;padding:15px 6px}
  .brand{font-size:0;padding:10px 4px 25px}
@@ -69,7 +73,7 @@ td .btn{padding:7px 10px;font-size:11px}
  .logout:after{content:"Chiqish";font-size:10px}
  .main{margin-left:65px;padding:17px 12px}
  .cards{grid-template-columns:1fr}
- .grid2{grid-template-columns:1fr}
+ .grid2,.searchbar{grid-template-columns:1fr}
  .top h1{font-size:20px}
  .panel{padding:14px}
 }
@@ -164,7 +168,8 @@ td .btn{padding:7px 10px;font-size:11px}
       </div>
       <div>
        <label>Ombordagi soni</label>
-       <input id="pStock" type="number" min="0" value="0">
+       <input id="pStock" type="number" min="0" step="any" placeholder="Bo‘sh = cheklanmagan">
+       <p class="help">Son yozsangiz, mijoz shundan ortiq buyurtma qila olmaydi va 0 bo‘lganda mahsulot do‘kondan yo‘qoladi. Bo‘sh qoldirsangiz, qoldiq hisoblanmaydi.</p>
       </div>
       <div>
        <label>Rasm URL manzili</label>
@@ -181,6 +186,11 @@ td .btn{padding:7px 10px;font-size:11px}
    </div>
    <div class="panel">
     <h2>Barcha mahsulotlar</h2>
+    <div class="searchbar" id="searchBox">
+     <input id="pSearch" type="search" placeholder="🔍 Mahsulot nomini yozib qidiring..." autocomplete="off">
+     <select id="pFilterCat"><option value="">Barcha kategoriyalar</option></select>
+    </div>
+    <div class="count-info" id="productCountInfo"></div>
     <div class="table-wrap">
      <table>
       <thead><tr><th>Rasm</th><th>Nomi</th><th>Narxi</th><th>Qoldiq</th><th>Amallar</th></tr></thead>
@@ -275,6 +285,7 @@ let categories=[];
 let subcategories=[];
 let products=[];
 let orders=[];
+let pLimit=100;
 const $=id=>document.getElementById(id);
 
 function money(n){return Number(n||0).toLocaleString("uz-UZ")+" so‘m"}
@@ -292,6 +303,8 @@ function safe(v){
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
+
+function norm(t){return String(t||"").toLowerCase().replace(/[‘’ʻ`´']/g,"")}
 
 function slugify(s){
  return s.toLowerCase().trim()
@@ -386,6 +399,11 @@ async function loadCategories(){
  $("sCategory").innerHTML='<option value="">Asosiy kategoriyani tanlang</option>'+
   categories.map(c=>`<option value="${c.id}">${safe(c.name)}</option>`).join("");
 
+ const keep=$("pFilterCat").value;
+ $("pFilterCat").innerHTML='<option value="">Barcha kategoriyalar</option>'+
+  categories.map(c=>`<option value="${c.id}">${safe(c.name)}</option>`).join("");
+ $("pFilterCat").value=keep;
+
  $("statCategories").textContent=categories.length;
 }
 
@@ -397,6 +415,7 @@ async function loadSubcategories(){
  subcategories=data||[];
  renderSubcategories();
  updateProductSubcategoryOptions();
+ renderProductRows();
 }
 
 function renderSubcategories(){
@@ -509,28 +528,55 @@ window.deleteCategory=async id=>{
  notify("Kategoriya o‘chirildi");
 };
 
+/* ---------- MAHSULOTLAR ---------- */
 async function loadProducts(){
- const {data,error}=await db.from("products")
-  .select("*").order("created_at",{ascending:false});
- if(error){notify("Mahsulotlar: "+errorText(error));return}
- products=data||[];
+ const all=[];
+ for(let from=0;;from+=1000){
+  const {data,error}=await db.from("products").select("*")
+   .order("created_at",{ascending:false}).order("id").range(from,from+999);
+  if(error){notify("Mahsulotlar: "+errorText(error));return}
+  all.push(...(data||[]));
+  if(!data||data.length<1000)break;
+ }
+ products=all;
+ renderProductRows();
+ $("statProducts").textContent=products.length;
+}
 
- $("productRows").innerHTML=products.map(p=>{
+function stockCell(p){
+ if(p.stock===null||p.stock===undefined)return '<span class="status">Cheklanmagan</span>';
+ const n=Number(p.stock);
+ if(n<=0)return '<span class="status out">Tugagan</span>';
+ if(n<=5)return `<span class="status low">${n} ta qoldi</span>`;
+ return String(n);
+}
+
+function renderProductRows(){
+ const q=norm($("pSearch").value.trim());
+ const cat=$("pFilterCat").value;
+ const list=products.filter(p=>
+  (!cat||p.category_id===cat)&&(!q||norm(p.name).includes(q)));
+
+ $("productRows").innerHTML=list.slice(0,pLimit).map(p=>{
   const sub=subcategories.find(s=>s.id===p.subcategory_id);
   return `<tr>
    <td>${p.image_url?`<img src="${safe(p.image_url)}" alt="">`:"—"}</td>
    <td>${safe(p.name)}<br><small>${safe(sub?.name||"")}</small></td>
    <td>${money(p.price)}</td>
-   <td>${p.stock}</td>
+   <td>${stockCell(p)}</td>
    <td><div class="actions">
     <button class="btn" onclick="editProduct('${p.id}')">Tahrirlash</button>
     <button class="btn-danger" onclick="deleteProduct('${p.id}')">O‘chirish</button>
    </div></td>
   </tr>`;
- }).join("")||'<tr><td colspan="5" class="empty">Mahsulotlar hali qo‘shilmagan</td></tr>';
+ }).join("")+(list.length>pLimit?`<tr><td colspan="5" style="text-align:center"><button class="btn-light" onclick="pLimit+=100;renderProductRows()">Yana ko‘rsatish (${list.length-pLimit})</button></td></tr>`:"")
+ ||`<tr><td colspan="5" class="empty">${products.length?"Hech narsa topilmadi":"Mahsulotlar hali qo‘shilmagan"}</td></tr>`;
 
- $("statProducts").textContent=products.length;
+ $("productCountInfo").textContent=list.length+" ta topildi (jami "+products.length+" ta)";
 }
+
+$("pSearch").addEventListener("input",()=>{pLimit=100;renderProductRows()});
+$("pFilterCat").addEventListener("change",()=>{pLimit=100;renderProductRows()});
 
 async function loadOrders(){
  const {data,error}=await db.from("orders")
@@ -589,13 +635,14 @@ function renderDashboard(){
 $("productForm").onsubmit=async e=>{
  e.preventDefault();
  const id=$("productId").value;
+ const stockRaw=$("pStock").value.trim();
  const row={
   name:$("pName").value.trim(),
   category_id:$("pCategory").value||null,
   subcategory_id:$("pSubcategory").value||null,
   price:Number($("pPrice").value),
   unit:$("pUnit").value,
-  stock:Number($("pStock").value||0),
+  stock:stockRaw===""?null:Number(stockRaw),
   image_url:$("pImage").value.trim()||null,
   description:$("pDescription").value.trim()||null,
   updated_at:new Date().toISOString()
@@ -609,6 +656,7 @@ $("productForm").onsubmit=async e=>{
  clearProductForm();
  await loadProducts();
  notify(id?"Mahsulot yangilandi!":"Mahsulot qo‘shildi!");
+ if(id)$("searchBox").scrollIntoView({behavior:"smooth",block:"center"});
 };
 
 window.editProduct=id=>{
@@ -620,7 +668,7 @@ window.editProduct=id=>{
  updateProductSubcategoryOptions(p.subcategory_id||"");
  $("pPrice").value=p.price;
  $("pUnit").value=p.unit;
- $("pStock").value=p.stock;
+ $("pStock").value=p.stock??"";
  $("pImage").value=p.image_url||"";
  $("pDescription").value=p.description||"";
  $("productFormTitle").textContent="Mahsulotni tahrirlash";
@@ -646,10 +694,12 @@ function clearProductForm(){
 $("cancelEdit").onclick=clearProductForm;
 
 window.changeStatus=async(id,status)=>{
+ if(status==="cancelled"&&!confirm("Buyurtmani bekor qilasizmi? Mahsulotlar ombor qoldig‘iga qaytariladi."))return loadOrders();
  const {error}=await db.from("orders").update({status}).eq("id",id);
  if(error){notify(errorText(error));return}
  await loadOrders();
- notify("Buyurtma holati yangilandi");
+ await loadProducts();
+ notify(status==="cancelled"?"Buyurtma bekor qilindi, qoldiq qaytarildi":"Buyurtma holati yangilandi");
 };
 
 checkAdmin();
