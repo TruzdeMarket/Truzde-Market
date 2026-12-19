@@ -63,7 +63,14 @@ td .btn{padding:7px 10px;font-size:11px}
 .searchbar{display:grid;grid-template-columns:2fr 1fr;gap:12px}
 .searchbar input,.searchbar select{margin:0 0 8px}
 .count-info{font-size:12px;color:#888;margin-bottom:12px}
+.searchbar.three{grid-template-columns:2fr 1fr 1fr}
+.nb{background:#e5336d;color:#fff;border-radius:10px;padding:1px 7px;font-size:10px;margin-left:6px}
+.card.red strong{color:#d33}
+.card.amber strong{color:#b36b00}
+.stk{display:flex;gap:6px;align-items:center}
+.stk input{width:90px;margin:0;padding:8px}
 @media(max-width:750px){
+ .searchbar.three{grid-template-columns:1fr}
  .sidebar{width:65px;padding:15px 6px}
  .brand{font-size:0;padding:10px 4px 25px}
  .brand:after{content:"T.";font-size:23px}
@@ -102,6 +109,7 @@ td .btn{padding:7px 10px;font-size:11px}
   <small>ASOSIY BOSHQARUV</small>
   <button class="navbtn active" data-page="dashboard">▦ <span> Boshqaruv</span></button>
   <button class="navbtn" data-page="products">▣ <span> Mahsulotlar</span></button>
+  <button class="navbtn" data-page="stock">▥ <span> Qoldiq <b class="nb" id="stockBadge" style="display:none"></b></span></button>
   <button class="navbtn" data-page="categories">▤ <span> Kategoriyalar</span></button>
   <button class="navbtn" data-page="subcategories">▧ <span> Ikkinchi kategoriyalar</span></button>
   <button class="navbtn" data-page="orders">▤ <span> Buyurtmalar</span></button>
@@ -197,6 +205,37 @@ td .btn{padding:7px 10px;font-size:11px}
       <tbody id="productRows"></tbody>
      </table>
     </div>
+   </div>
+  </section>
+
+  <section class="page" id="stock">
+   <div class="cards">
+    <div class="card red"><small>Tugagan mahsulotlar</small><strong id="stOut">0</strong></div>
+    <div class="card amber"><small>Kam qolgan (5 tagacha)</small><strong id="stLow">0</strong></div>
+    <div class="card"><small>Qoldig‘i kuzatiladigan jami</small><strong id="stAll">0</strong></div>
+   </div>
+   <div class="panel">
+    <h2>Ombor qoldig‘i</h2>
+    <div class="searchbar three">
+     <input id="sSearch" type="search" placeholder="🔍 Mahsulot nomini qidiring..." autocomplete="off">
+     <select id="sFilter">
+      <option value="all">Hammasi</option>
+      <option value="out">Faqat tugaganlar</option>
+      <option value="low">Kam qolganlar (5 tagacha)</option>
+     </select>
+     <select id="sSort">
+      <option value="asc">Eng kamidan ko‘pga</option>
+      <option value="desc">Eng ko‘pidan kamga</option>
+     </select>
+    </div>
+    <div class="count-info" id="stCountInfo"></div>
+    <div class="table-wrap">
+     <table>
+      <thead><tr><th>Rasm</th><th>Nomi</th><th>Qoldiq</th><th>Qoldiqni yangilash</th><th></th></tr></thead>
+      <tbody id="stockRows"></tbody>
+     </table>
+    </div>
+    <p class="help" style="margin-top:14px">Bu yerda faqat “Ombordagi soni” yozilgan mahsulotlar chiqadi. Bo‘sh qoldirilganlar (cheklanmagan) ko‘rinmaydi.</p>
    </div>
   </section>
 
@@ -362,6 +401,7 @@ document.querySelectorAll(".navbtn[data-page]").forEach(b=>{
   $("pageTitle").textContent={
    dashboard:"Boshqaruv paneli",
    products:"Mahsulotlar",
+   stock:"Ombor qoldig‘i",
    categories:"Kategoriyalar",
    subcategories:"Ikkinchi kategoriyalar",
    orders:"Buyurtmalar"
@@ -540,6 +580,7 @@ async function loadProducts(){
  }
  products=all;
  renderProductRows();
+ renderStock();
  $("statProducts").textContent=products.length;
 }
 
@@ -577,6 +618,45 @@ function renderProductRows(){
 
 $("pSearch").addEventListener("input",()=>{pLimit=100;renderProductRows()});
 $("pFilterCat").addEventListener("change",()=>{pLimit=100;renderProductRows()});
+
+/* ---------- OMBOR QOLDIG'I ---------- */
+let sLimit=100;
+const tracked=p=>p.stock!==null&&p.stock!==undefined;
+
+function renderStock(){
+ const all=products.filter(tracked);
+ const out=all.filter(p=>Number(p.stock)<=0).length;
+ const low=all.filter(p=>Number(p.stock)>0&&Number(p.stock)<=5).length;
+ $("stOut").textContent=out;$("stLow").textContent=low;$("stAll").textContent=all.length;
+ $("stockBadge").textContent=out;$("stockBadge").style.display=out?"inline":"none";
+
+ const q=norm($("sSearch").value.trim()),f=$("sFilter").value,dir=$("sSort").value;
+ let list=all.filter(p=>!q||norm(p.name).includes(q));
+ if(f==="out")list=list.filter(p=>Number(p.stock)<=0);
+ else if(f==="low")list=list.filter(p=>Number(p.stock)>0&&Number(p.stock)<=5);
+ list.sort((a,b)=>(dir==="asc"?Number(a.stock)-Number(b.stock):Number(b.stock)-Number(a.stock))||String(a.name).localeCompare(String(b.name)));
+
+ $("stockRows").innerHTML=list.slice(0,sLimit).map(p=>`<tr>
+  <td>${p.image_url?`<img src="${safe(p.image_url)}" alt="">`:"—"}</td>
+  <td>${safe(p.name)}</td>
+  <td>${stockCell(p)}</td>
+  <td><div class="stk"><input id="st_${p.id}" type="number" min="0" step="any" value="${Number(p.stock)}"><button class="btn" onclick="saveStock('${p.id}')">Saqlash</button></div></td>
+  <td><button class="btn-light" onclick="editProduct('${p.id}')">Tahrirlash</button></td>
+ </tr>`).join("")+(list.length>sLimit?`<tr><td colspan="5" style="text-align:center"><button class="btn-light" onclick="sLimit+=100;renderStock()">Yana ko‘rsatish (${list.length-sLimit})</button></td></tr>`:"")
+ ||`<tr><td colspan="5" class="empty">${all.length?"Hech narsa topilmadi":"Qoldig‘i kuzatiladigan mahsulot yo‘q. Mahsulotga “Ombordagi soni” yozsangiz, shu yerda chiqadi."}</td></tr>`;
+ $("stCountInfo").textContent=list.length+" ta mahsulot";
+}
+["sSearch","sFilter","sSort"].forEach(i=>$(i).addEventListener(i==="sSearch"?"input":"change",()=>{sLimit=100;renderStock()}));
+
+window.saveStock=async id=>{
+ const v=$("st_"+id).value.trim();
+ const n=Number(v);
+ if(v===""||isNaN(n)||n<0)return notify("Qoldiq sonini to‘g‘ri kiriting (0 yoki katta).");
+ const {error}=await db.from("products").update({stock:n,updated_at:new Date().toISOString()}).eq("id",id);
+ if(error){notify(errorText(error));return}
+ await loadProducts();
+ notify(n<=0?"Qoldiq 0 qilindi, mahsulot do‘kondan yo‘qoladi":"Qoldiq yangilandi");
+};
 
 async function loadOrders(){
  const {data,error}=await db.from("orders")
